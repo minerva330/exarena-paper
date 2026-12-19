@@ -120,6 +120,14 @@
   .ev-rank-body { display: none; padding: 0 12px 12px; }
   .ev-rank-sec.open .ev-rank-body { display: block; }
   .ev-rank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+  .ocr-box { margin: 12px 0 14px; border: 2.5px solid #3b0764; border-radius: 14px; background: #14121d; color: #fff; padding: 12px 14px; }
+  .ocr-hd { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .ocr-body { display: none; margin-top: 10px; }
+  .ocr-body.open { display: block; }
+  .ocr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 8px; }
+  .ocr-box label { display: block; font-size: 11px; color: #fef08a; font-weight: 800; }
+  .ocr-box input, .ocr-box select, .ocr-box textarea { width: 100%; margin-top: 3px; padding: 7px 9px; border-radius: 8px; border: 1px solid #6b21a8; background: #231e36; color: #fff; font-size: 12px; }
+  .ocr-box textarea { font-family: monospace; min-height: 120px; }
 </style>
 </head>
 <body>
@@ -172,6 +180,43 @@
         <span class="sec-tag">閲覧専用・手入力なし</span>
       </div>
     </div>
+
+    <div class="ocr-box" id="ocrPanel">
+      <div class="ocr-hd">
+        <strong style="font-size:13px;">📷 スクショ貼付 → data.json 自動更新（奥さんにも反映）</strong>
+        <button type="button" class="btn" id="ocrToggleBtn">開く / 閉じる</button>
+      </div>
+      <div class="ocr-body" id="ocrBody">
+        <div class="ocr-grid">
+          <label>GitHubトークン（この端末のみ保存）
+            <input type="password" id="ocrToken" placeholder="github_pat_...">
+          </label>
+          <label>日付
+            <input type="text" id="ocrDate" value="12/18">
+          </label>
+          <label>機種
+            <select id="ocrMachine">
+              <option value="bancho">押忍!番長番付 (1084-1099)</option>
+              <option value="juoh">スマスロ獣王 (871-876)</option>
+            </select>
+          </label>
+          <label>イベント名（任意）
+            <input type="text" id="ocrEvent" placeholder="例: 一刀両断">
+          </label>
+        </div>
+        <div class="toolbar">
+          <input type="file" id="ocrFile" accept="image/*" style="color:#fff;max-width:260px;">
+          <button type="button" class="btn" id="ocrRunBtn">スクショ読込</button>
+          <button type="button" class="btn primary" id="ocrSaveBtn">GitHubのdata.jsonに保存</button>
+          <button type="button" class="btn" id="ocrClearTokenBtn">トークン削除</button>
+        </div>
+        <label>読み取り結果（1行「台番 差枚」／マイナスや桁を確認してから保存）
+          <textarea id="ocrRows" placeholder="1084 -2450&#10;1085 1820"></textarea>
+        </label>
+        <div id="ocrStatus" style="margin-top:6px;font-size:12px;color:#6ee7b7;font-weight:800;white-space:pre-wrap;"></div>
+      </div>
+    </div>
+
     <div id="matWrap">
     <div class="toolbar">
       <button class="btn primary" onclick="expJSON()">JSON書出</button>
@@ -193,434 +238,4 @@ const SEED = {"store": "エクス・アリーナ東京", "updatedAt": "2026-12-1
 let cur = "bancho";
 let REMOTE_PAYLOAD = null;
 
-const rankOpenState = { S: true, A: false, B: false, C: false };
-function toggleRankSec(rk) { rankOpenState[rk] = !rankOpenState[rk]; render(); }
-function setAllRanks(open) { ["S","A","B","C"].forEach(k => rankOpenState[k] = open); render(); }
-
-let evOpen = true;
-function toggleEv() {
-  evOpen = !evOpen;
-  document.getElementById("evSummary").style.display = evOpen ? "flex" : "none";
-  document.getElementById("evControls").style.display = evOpen ? "flex" : "none";
-  document.getElementById("toggleEvBtn").textContent = evOpen ? "イベント別を開く" : "イベント別をたたむ";
-}
-let evSortKey = "avg";
-function setEvSort(k, el) {
-  evSortKey = k;
-  document.querySelectorAll(".ev-sort-btn").forEach(b => b.classList.toggle("active", b === el));
-  render();
-}
-function sortD(ds) {
-  return [...ds].sort((a,b) => {
-    const [ma,da] = a.split("/").map(Number);
-    const [mb,db] = b.split("/").map(Number);
-    return (ma - mb) || (da - db);
-  });
-}
-function fmt(v) { if (typeof v !== "number") return "—"; return (v > 0 ? "+" : "") + v.toLocaleString("ja-JP"); }
-function cls(v) { return typeof v !== "number" ? "" : (v >= 0 ? "pos" : "neg"); }
-function markCls(mk) { if (mk === "◎") return "m-hon"; if (mk === "○") return "m-tai"; if (mk === "▲") return "m-ana"; if (mk === "△") return "m-ren"; return "m-kai"; }
-
-function calcEventSummary(st) {
-  const ds = sortD(st.dates || []);
-  const us = st.units || [];
-  const evs = st.events || {};
-  const badges = st.dateBadges || {};
-  const map = {};
-  ds.forEach(d => {
-    const name = (evs[d] || "定例/未設定").trim();
-    if (!map[name]) map[name] = { name, days: 0, totalDiff: 0, totalCells: 0, plusCells: 0, markTotal: 0, markWin: 0, dayList: [] };
-    const e = map[name];
-    e.days++;
-    const dayMarks = badges[d]?.marks || {};
-    let dSum = 0, dCnt = 0;
-    us.forEach(u => {
-      const cell = st.data?.[u]?.[d];
-      const v = typeof cell === "object" ? cell?.diff : cell;
-      if (typeof v === "number") {
-        e.totalDiff += v; e.totalCells++; dSum += v; dCnt++;
-        if (v > 0) e.plusCells++;
-        const mk = dayMarks[u];
-        if (mk) { e.markTotal++; if ((mk === "×" && v < 0) || (mk !== "×" && v > 0)) e.markWin++; }
-      }
-    });
-    e.dayList.push({ date: d, avg: dCnt ? Math.round(dSum / dCnt) : 0, verdict: badges[d]?.text || "" });
-  });
-  let arr = Object.values(map);
-  if (document.getElementById("evOnlyMarked")?.checked) arr = arr.filter(x => x.markTotal > 0);
-  arr.forEach(x => { x.avg = x.totalCells ? Math.round(x.totalDiff / x.totalCells) : 0; x.winRate = x.markTotal ? (x.markWin / x.markTotal) : -1; });
-  arr.sort((a,b) => {
-    if (evSortKey === "win") return (b.winRate - a.winRate) || (b.avg - a.avg);
-    if (evSortKey === "days") return (b.days - a.days) || (b.avg - a.avg);
-    if (evSortKey === "total") return b.totalDiff - a.totalDiff;
-    return b.avg - a.avg;
-  });
-  return arr;
-}
-
-let predOpen = false;
-let matOpen = true;
-function togglePred() {
-  predOpen = !predOpen;
-  document.getElementById("predGrid").style.display = predOpen ? "grid" : "none";
-  document.getElementById("togglePredBtn").textContent = predOpen ? "予想履歴を閉じる" : "予想履歴を開く";
-}
-function toggleMat() {
-  matOpen = !matOpen;
-  document.getElementById("matWrap").style.display = matOpen ? "block" : "none";
-  document.getElementById("toggleMatBtn").textContent = matOpen ? "マトリクスを開く" : "マトリクスをたたむ";
-}
-
-function getActiveUpdatedAt() {
-  return REMOTE_PAYLOAD?.updatedAt || SEED.updatedAt;
-}
-
-function loadM(m) {
-  const key = typeof m === "string" ? m : cur;
-  const seedM = SEED.machines[key] || {};
-  const remoteM = REMOTE_PAYLOAD?.machines?.[key] || {};
-  return {
-    ...seedM,
-    ...remoteM,
-    id: key,
-    name: remoteM.name || seedM.name || key,
-    units: remoteM.units || seedM.units || [],
-    dates: remoteM.dates || seedM.dates || [],
-    events: { ...(seedM.events || {}), ...(remoteM.events || {}) },
-    dateBadges: { ...(seedM.dateBadges || {}), ...(remoteM.dateBadges || {}) },
-    data: { ...(seedM.data || {}), ...(remoteM.data || {}) },
-    predictions: remoteM.predictions || seedM.predictions || []
-  };
-}
-
-function syncLatest() {
-  if (typeof window.exarenaSyncRemote === "function") {
-    window.exarenaSyncRemote(true);
-  } else {
-    render();
-  }
-}
-
-function sw(m) {
-  if (m !== "bancho" && m !== "juoh") return;
-  cur = m;
-  document.getElementById("tab-bancho").classList.toggle("active", m === "bancho");
-  document.getElementById("tab-juoh").classList.toggle("active", m === "juoh");
-  render();
-}
-
-function calcMarkStats(st) {
-  const marksOrder = ["◎", "○", "▲", "△", "×"];
-  const badges = st.dateBadges || {};
-  const us = st.units || [];
-  const stats = {};
-  marksOrder.forEach(m => { stats[m] = { count: 0, win: 0, sum: 0 }; });
-  Object.entries(badges).forEach(([d, b]) => {
-    const dayMarks = b?.marks || {};
-    us.forEach(u => {
-      const mk = dayMarks[u];
-      if (!mk || !stats[mk]) return;
-      const cell = st.data?.[u]?.[d];
-      const v = typeof cell === "object" ? cell?.diff : cell;
-      if (typeof v !== "number") return;
-      stats[mk].count++; stats[mk].sum += v;
-      if ((mk === "×" ? v < 0 : v > 0)) stats[mk].win++;
-    });
-  });
-  return marksOrder.map(m => {
-    const s = stats[m];
-    const rate = s.count ? Math.round((s.win / s.count) * 100) : null;
-    const avg = s.count ? Math.round(s.sum / s.count) : null;
-    let conf = "—";
-    if (s.count >= 1) {
-      if (rate >= 70 && s.count >= 3) conf = "高";
-      else if (rate >= 50) conf = "中";
-      else conf = "低";
-    }
-    return { mark: m, ...s, rate, avg, conf };
-  });
-}
-
-function render() {
-  const st = loadM(cur);
-  const ds = sortD(st.dates || []);
-  const us = st.units || [];
-  const evs = st.events || {};
-  const badges = st.dateBadges || {};
-  const nf = st.nextForecast || {};
-  const activeUpdatedAt = getActiveUpdatedAt();
-
-  document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
-  document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
-  document.getElementById("forecastBox").innerHTML = `
-    <div class="forecast-top"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span></div>
-    <div class="forecast-lead">${nf.lead || ""}</div>
-    <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span>${x.unit}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
-    <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>`;
-
-  let grand = 0, cells = 0;
-  const uSums = {};
-  us.forEach(u => {
-    let s = 0;
-    ds.forEach(d => {
-      const cell = st.data?.[u]?.[d];
-      const v = typeof cell === "object" ? cell?.diff : cell;
-      if (typeof v === "number") { s += v; grand += v; cells++; }
-    });
-    uSums[u] = s;
-  });
-  const last = ds[ds.length - 1] || "—";
-  const lVals = us.map(u => { const cell = st.data?.[u]?.[last]; return typeof cell === "object" ? cell?.diff : cell; }).filter(v => typeof v === "number");
-  const lSum = lVals.reduce((a,b) => a + b, 0);
-  const lAvg = lVals.length ? Math.round(lSum / lVals.length) : 0;
-  document.getElementById("kpis").innerHTML = `
-    <div class="kpi"><div class="lbl">対象台数</div><div class="val">${us.length}台</div></div>
-    <div class="kpi gold"><div class="lbl">最新日（${last}）合計</div><div class="val ${cls(lSum)}">${fmt(lSum)}枚</div></div>
-    <div class="kpi"><div class="lbl">最新日 平均</div><div class="val ${cls(lAvg)}">${fmt(lAvg)}枚</div></div>
-    <div class="kpi gold"><div class="lbl">累計差枚（${cells}件）</div><div class="val ${cls(grand)}">${fmt(grand)}枚</div></div>`;
-
-  const evList = calcEventSummary(st);
-  const buckets = { S: [], A: [], B: [], C: [] };
-  evList.forEach(e => {
-    const plusRate = e.totalCells ? Math.round((e.plusCells / e.totalCells) * 100) : 0;
-    const winPct = e.markTotal ? Math.round((e.markWin / e.markTotal) * 100) : null;
-    const markRate = winPct !== null ? `${winPct}% (${e.markWin}/${e.markTotal})` : "印なし";
-    let rk = "B", rankCls = "rank-b", ribCls = "r-b", rankLbl = "B 様子見";
-    if (e.avg >= 1500 || (winPct !== null && winPct >= 70)) { rk = "S"; rankCls = "rank-s"; ribCls = "r-s"; rankLbl = "S 鉄板級"; }
-    else if (e.avg >= 300 || (winPct !== null && winPct >= 55)) { rk = "A"; rankCls = "rank-a"; ribCls = "r-a"; rankLbl = "A 狙い目"; }
-    else if (e.avg <= -700) { rk = "C"; rankCls = "rank-c"; ribCls = "r-c"; rankLbl = "C 警戒"; }
-    const barW = Math.max(6, Math.min(100, Math.round((plusRate + 15) * 0.85)));
-    const barCol = e.avg >= 500 ? "linear-gradient(90deg,#10b981,#eab308)" : (e.avg >= 0 ? "#6366f1" : "#f43f5e");
-    const dayChips = e.dayList.map(d => `<span class="ev-day-chip">${d.date} <b class="${cls(d.avg)}">${fmt(d.avg)}</b>${d.verdict ? ` (${d.verdict})` : ""}</span>`).join("");
-    buckets[rk].push(`<div class="ev-card ${rankCls}" onclick="this.classList.toggle('open')">
-      <span class="ev-ribbon ${ribCls}">${rankLbl}</span>
-      <div class="ev-head"><span class="ev-name">${e.name}</span><span class="ev-cnt">${e.days}日</span></div>
-      <div class="ev-bar-wrap"><div class="ev-bar" style="width:${barW}%;background:${barCol};"></div></div>
-      <div class="ev-metrics">
-        <span class="ev-pill">平均 <span class="${cls(e.avg)}">${fmt(e.avg)}</span></span>
-        <span class="ev-pill">合計 <span class="${cls(e.totalDiff)}">${fmt(e.totalDiff)}</span></span>
-        <span class="ev-pill">プラス ${plusRate}%</span>
-        <span class="ev-pill">勝率 ${markRate}</span>
-      </div>
-      <div class="ev-detail">日別内訳：${dayChips}</div>
-    </div>`);
-  });
-
-  const rankMeta = [
-    { key: "S", title: "Sランク（鉄板級）", secCls: "sec-s", ribCls: "r-s" },
-    { key: "A", title: "Aランク（狙い目）", secCls: "sec-a", ribCls: "r-a" },
-    { key: "B", title: "Bランク（様子見）", secCls: "sec-b", ribCls: "r-b" },
-    { key: "C", title: "Cランク（警戒）",   secCls: "sec-c", ribCls: "r-c" },
-  ];
-  document.getElementById("evSummary").innerHTML = rankMeta.map(m => {
-    const cards = buckets[m.key];
-    const isOpen = rankOpenState[m.key] ? "open" : "";
-    const evObjs = evList.filter(e => {
-      const winPct = e.markTotal ? Math.round((e.markWin / e.markTotal) * 100) : null;
-      if (e.avg >= 1500 || (winPct !== null && winPct >= 70)) return m.key === "S";
-      if (e.avg >= 300 || (winPct !== null && winPct >= 55)) return m.key === "A";
-      if (e.avg <= -700) return m.key === "C";
-      return m.key === "B";
-    });
-    const totDays = evObjs.reduce((a,x) => a + x.days, 0);
-    const totDiff = evObjs.reduce((a,x) => a + x.totalDiff, 0);
-    const mWin = evObjs.reduce((a,x) => a + x.markWin, 0);
-    const mTot = evObjs.reduce((a,x) => a + x.markTotal, 0);
-    const winTxt = mTot ? `勝率 ${Math.round(mWin/mTot*100)}% (${mWin}/${mTot})` : "印なし";
-    return `<div class="ev-rank-sec ${m.secCls} ${isOpen}">
-      <div class="ev-rank-hd" onclick="toggleRankSec('${m.key}')">
-        <div class="ev-rank-left">
-          <span class="ev-rank-arrow">▶</span>
-          <span class="ev-ribbon ${m.ribCls}" style="position:static;border-radius:999px;padding:2px 9px;">${m.key}</span>
-          <span>${m.title}</span>
-          <span class="ev-cnt">${evObjs.length}イベント</span>
-        </div>
-        <div class="ev-rank-meta">
-          <span class="ev-rank-pill">${totDays}日</span>
-          <span class="ev-rank-pill">累計 <span class="${cls(totDiff)}">${fmt(totDiff)}</span></span>
-          <span class="ev-rank-pill">${winTxt}</span>
-        </div>
-      </div>
-      <div class="ev-rank-body">
-        <div class="ev-rank-grid">${cards.length ? cards.join("") : '<div style="font-size:11.5px;color:#581c87;font-weight:800;">該当イベントなし</div>'}</div>
-      </div>
-    </div>`;
-  }).join("");
-
-  const mStats = calcMarkStats(st);
-  document.getElementById("confBar").innerHTML = mStats.map(x => {
-    const rateTxt = x.rate !== null ? `${x.rate}% (${x.win}/${x.count})` : "対象なし";
-    const avgTxt = x.avg !== null ? `平均 ${fmt(x.avg)}` : "";
-    return `<div class="conf-card">
-      <div class="conf-top"><span><span class="badge-mark ${markCls(x.mark)}" style="width:20px;height:20px;font-size:11px;margin-right:4px;">${x.mark}</span>勝率 ${rateTxt}</span><span class="conf-pill conf-${x.conf}">信頼度:${x.conf}</span></div>
-      <div class="conf-sub">${avgTxt}</div>
-    </div>`;
-  }).join("");
-
-  document.getElementById("predGrid").innerHTML = (st.predictions || []).map(p => {
-    const dayMarks = badges[p.date]?.marks || {};
-    const dayData = us.map(u => {
-      const cell = st.data?.[u]?.[p.date];
-      const v = typeof cell === "object" ? cell?.diff : cell;
-      return { u, v, mk: dayMarks[u] || "" };
-    }).filter(x => typeof x.v === "number");
-    const avg = dayData.length ? Math.round(dayData.reduce((a,b) => a + b.v, 0) / dayData.length) : null;
-    const chips = dayData.filter(x => x.mk).map(x => {
-      const isWin = x.mk === "×" ? x.v < 0 : x.v > 0;
-      return `<span class="chip ${isWin ? "win" : "lose"}">${x.mk}${x.u} ${fmt(x.v)}</span>`;
-    }).join("");
-    return `<div class="pred-card">
-      <div class="pred-top"><span>${p.date}</span><span class="pred-ev" title="${p.event}">${p.event}</span><span class="verdict v-${p.verdict}">${p.label}</span></div>
-      <div class="pred-chips">${chips || `<span class="chip">${p.picks}</span>`}</div>
-      <div class="pred-foot"><span>${avg !== null ? `平均 ${fmt(avg)}` : ""}</span><span>${(p.stats || "").split(" / ")[0]}</span></div>
-    </div>`;
-  }).join("");
-
-  document.getElementById("mHead").innerHTML = `<tr><th>台番</th>${ds.map(d => {
-    const b = badges[d];
-    const badgeHtml = b ? `<span class="hd-badge hd-${b.verdict}">${b.text}</span>` : "";
-    return `<th>${d}<span class="ev-sub">${evs[d] || ""}</span>${badgeHtml}</th>`;
-  }).join("")}<th>累計</th></tr>`;
-
-  document.getElementById("mBody").innerHTML = us.map(u => {
-    const tds = ds.map(d => {
-      const cell = st.data?.[u]?.[d];
-      const v = typeof cell === "object" ? cell?.diff : cell;
-      const b = typeof cell === "object" ? cell?.bonus : "未掲載";
-      const sy = typeof cell === "object" ? cell?.synth : "未掲載";
-      const mk = badges[d]?.marks?.[u];
-      const mkHtml = mk ? `<span class="cell-mark">${mk}</span>` : "";
-      return `<td><span class="cell-diff ${cls(v)}">${fmt(v)}${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
-    }).join("");
-    return `<tr><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
-  }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
-}
-
-function expJSON() { const st = loadM(cur); const b = new Blob([JSON.stringify(st, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.json`; a.click(); }
-function expCSV() { const st = loadM(cur); const rows = ["date,event,unit,diff,bonus,synth,mark"]; sortD(st.dates || []).forEach(d => { (st.units || []).forEach(u => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; const mk = st.dateBadges?.[d]?.marks?.[u] || ""; if (typeof v === "number") rows.push(`${d},"${(st.events?.[d] || "").replace(/"/g,'""')}",${u},${v},"${cell?.bonus||"未掲載"}","${cell?.synth||"未掲載"}","${mk}"`); }); }); const b = new Blob([rows.join("\n")], {type: "text/csv;charset=utf-8"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.csv`; a.click(); }
-render();
-</script>
-
-<script>
-(function(){
-  const DATA_URL = './data.json';
-  const CACHE_KEY = 'exarena_latest_remote_cache_v1';
-
-  function formatUpdatedAt(iso){
-    if(!iso) return '未取得';
-    const d = new Date(iso);
-    if(Number.isNaN(d.getTime())) return String(iso);
-    const pad = n => String(n).padStart(2, '0');
-    return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-  }
-
-  function ensureTopSyncBar(){
-    let bar = document.getElementById('exarenaTopSyncBar');
-    if(!bar){
-      bar = document.createElement('div');
-      bar.id = 'exarenaTopSyncBar';
-      bar.style.cssText = 'position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#141210;color:#f5f0e6;border-bottom:2px solid #d4af37;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,0.25)';
-
-      const left = document.createElement('div');
-      left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
-      const badge = document.createElement('span');
-      badge.textContent = 'LIVE SYNC';
-      badge.style.cssText = 'background:#d4af37;color:#141210;font-weight:700;padding:2px 6px;border-radius:4px;font-size:11px;';
-      const label = document.createElement('span');
-      label.id = 'remoteUpdatedLabel';
-      label.textContent = '最終更新: 確認中...';
-      left.appendChild(badge);
-      left.appendChild(label);
-
-      const right = document.createElement('div');
-      right.style.cssText = 'display:flex;align-items:center;gap:8px;';
-      const btn = document.createElement('button');
-      btn.id = 'remoteSyncBtn';
-      btn.type = 'button';
-      btn.textContent = '🔄 最新データ更新';
-      btn.style.cssText = 'padding:6px 12px;border-radius:6px;border:1px solid #d4af37;background:#26211b;color:#fff;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap;';
-      btn.addEventListener('click', () => syncRemote(true));
-      right.appendChild(btn);
-
-      bar.appendChild(left);
-      bar.appendChild(right);
-      document.body.insertBefore(bar, document.body.firstChild);
-    }
-    return bar;
-  }
-
-  function updateLabel(iso, statusText){
-    const el = document.getElementById('remoteUpdatedLabel');
-    if(!el) return;
-    const formatted = formatUpdatedAt(iso);
-    el.textContent = statusText ? `最終更新: ${formatted}（${statusText}）` : `最終更新: ${formatted}`;
-  }
-
-  function applyPayload(payload){
-    if(!payload || typeof payload !== 'object') return;
-    REMOTE_PAYLOAD = payload;
-    if(typeof render === 'function') render();
-  }
-
-  async function syncRemote(isManual){
-    ensureTopSyncBar();
-    const btn = document.getElementById('remoteSyncBtn');
-    const stEl = document.getElementById('status');
-    if(btn){ btn.disabled = true; btn.textContent = '同期中...'; }
-
-    try {
-      const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      const text = await res.text();
-      let remote;
-      try {
-        remote = JSON.parse(text);
-      } catch(parseErr){
-        throw new Error('JSON構文エラー: ' + (parseErr && parseErr.message ? parseErr.message : 'parse failed'));
-      }
-      if(!remote || typeof remote !== 'object' || !remote.machines) {
-        throw new Error('machinesキーが不足');
-      }
-      try { localStorage.setItem(CACHE_KEY, JSON.stringify(remote)); } catch(_e){}
-      applyPayload(remote);
-      updateLabel(remote.updatedAt, '同期済');
-      if(stEl) stEl.textContent = '最新データに同期しました。';
-    } catch(fetchErr){
-      const errMsg = (fetchErr && fetchErr.message) ? fetchErr.message : String(fetchErr);
-      console.warn('Remote fetch failed:', fetchErr);
-      let restored = false;
-      try {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if(cached){
-          const parsed = JSON.parse(cached);
-          applyPayload(parsed);
-          updateLabel(parsed.updatedAt, `キャッシュ表示 / ${errMsg}`);
-          restored = true;
-        }
-      } catch(_cacheErr){}
-      if(!restored){
-        updateLabel(null, isManual ? `取得失敗: ${errMsg}（再試行可）` : `取得失敗: ${errMsg}`);
-      }
-      if(stEl) stEl.textContent = '同期エラー: ' + errMsg;
-    } finally {
-      if(btn){ btn.disabled = false; btn.textContent = '🔄 最新データ更新'; }
-    }
-  }
-
-  window.exarenaSyncRemote = syncRemote;
-
-  function boot(){
-    ensureTopSyncBar();
-    updateLabel(SEED.updatedAt, '待機中');
-    syncRemote(false);
-  }
-
-  if(document.readyState === 'loading'){
-    window.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
-</script>
-</body>
-</html>
+const rankOpenState = { S: true, A: false, B
