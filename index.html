@@ -44,7 +44,6 @@
   .sec-hd { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 2.5px solid var(--pink); }
   .sec-hd h2 { margin: 0; font-size: 16px; font-weight: 900; color: #701a75; }
   .sec-tag { background: linear-gradient(90deg, #db2777, #d97706); color: #fff; font-size: 10.5px; font-weight: 900; padding: 2px 10px; border-radius: 999px; }
-  /* コンパクト予想カード（3列グリッド・省スペース） */
   .pred-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .pred-card { background: #fff; border: 2px solid #a855f7; border-radius: 11px; padding: 8px 10px; }
   .pred-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 900; margin-bottom: 4px; color: #120926; }
@@ -73,7 +72,6 @@
   .cell-diff { display: block; font-weight: 900; font-size: 12.5px; }
   .cell-sub { display: block; font-size: 9.5px; color: #1e1b4b; font-weight: 800; line-height: 1.25; margin-top: 1px; }
   tr.tot td { background: #fef08a; font-weight: 900; color: #4a044e; font-size: 12.5px; border-top: 2.5px solid #701a75; }
-
   .conf-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-bottom: 12px; }
   .conf-card { background: #fff; border: 2px solid #9333ea; border-radius: 11px; padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; }
   .conf-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 900; }
@@ -82,12 +80,10 @@
   .conf-中 { background: #fef08a; color: #713f12; }
   .conf-低 { background: #fecdd3; color: #881337; }
   .conf-sub { font-size: 10.5px; color: #3b0764; font-weight: 800; }
-
-
   .ev-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
   .ev-sort-btn { padding: 4px 10px; border-radius: 999px; border: 1.5px solid #9333ea; background: #fff; color: #4a044e; font-size: 11px; font-weight: 900; cursor: pointer; }
   .ev-sort-btn.active { background: #3b0764; color: #fef08a; border-color: #3b0764; }
-  .ev-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 9px; margin-bottom: 14px; }
+  .ev-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 8px; margin-bottom: 14px; }
   .ev-card { position: relative; background: #fff; border: 2px solid #9333ea; border-radius: 13px; padding: 10px 12px; overflow: hidden; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease; }
   .ev-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(88,28,135,0.18); }
   .ev-card.rank-s { border-color: #eab308; background: linear-gradient(180deg, #fffbeb 0%, #ffffff 55%); }
@@ -108,24 +104,6 @@
   .ev-detail { margin-top: 7px; padding-top: 6px; border-top: 1.5px dashed #d8b4fe; font-size: 10.5px; color: #3b0764; font-weight: 800; display: none; }
   .ev-card.open .ev-detail { display: block; }
   .ev-day-chip { display: inline-block; margin: 2px 3px 0 0; padding: 1px 6px; border-radius: 6px; background: #fdf4ff; border: 1px solid #c084fc; }
-
-  .conf-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-bottom: 12px; }
-  .conf-card { background: #fff; border: 2px solid #9333ea; border-radius: 11px; padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; }
-  .conf-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 900; }
-  .conf-pill { font-size: 10px; padding: 1px 7px; border-radius: 999px; font-weight: 900; }
-  .conf-高 { background: #a7f3d0; color: #064e3b; }
-  .conf-中 { background: #fef08a; color: #713f12; }
-  .conf-低 { background: #fecdd3; color: #881337; }
-  .conf-sub { font-size: 10.5px; color: #3b0764; font-weight: 800; }
-
-  .ev-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .ev-card { background: #fff; border: 2px solid #db2777; border-radius: 11px; padding: 8px 11px; }
-  .ev-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; color: #4a044e; margin-bottom: 4px; }
-  .ev-name { color: #be185d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .ev-cnt { background: #fae8ff; color: #581c87; padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 900; white-space: nowrap; }
-  .ev-metrics { display: flex; flex-wrap: wrap; gap: 6px; font-size: 10.5px; font-weight: 800; color: #1e1b4b; }
-  .ev-pill { background: #fdf4ff; border: 1px solid #d8b4fe; border-radius: 6px; padding: 1px 6px; }
-
   .ev-rank-groups { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
   .ev-rank-sec { border: 2px solid #9333ea; border-radius: 14px; background: #faf5ff; overflow: hidden; }
   .ev-rank-sec.sec-s { border-color: #eab308; background: #fffbeb; }
@@ -142,7 +120,6 @@
   .ev-rank-body { display: none; padding: 0 12px 12px; }
   .ev-rank-sec.open .ev-rank-body { display: block; }
   .ev-rank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
-  .ev-tier-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
 </style>
 </head>
 <body>
@@ -212,25 +189,18 @@
   </div>
 </div>
 <script>
-const SEED = {"store": "エクス・アリーナ東京", "updatedAt": "2026-12-18T16:45:00+09:00", "machines": {"bancho": {"id": "bancho", "name": "押忍!番長番付", "storageKey": "bancho_banzuke_state_v26", "units": ["1084", "1085", "1086", "1087", "1088", "1089", "1090", "1091", "1092", "1093", "1094", "1095", "1096", "1097", "1098", "1099"], "dates": ["12/7", "12/8", "12/9", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17"], "events": {"12/7": "スロパチ青×新台", "12/8": "一刀両断", "12/9": "まってい感謝", "12/10": "Over the X", "12/11": "11日ゾロ目", "12/12": "スロパチステーション 来店取材", "12/13": "心を燃やせ（鬼滅の刃景品入荷）", "12/14": "PS応援女子！来店（ゼロカク）", "12/15": "熱烈歓迎×5のつく日", "12/16": "光告", "12/17": "シンなな色調査隊×スロパチ青"}, "dateBadges": {"12/17": {"verdict": "HIT", "text": "3/4プラス", "marks": {"1097": "◎", "1084": "○", "1088": "▲", "1086": "△"}}, "12/11": {"verdict": "MIX", "text": "印5/6勝", "marks": {"1092": "◎", "1087": "○", "1099": "▲", "1086": "△", "1088": "△", "1096": "△"}}, "12/8": {"verdict": "MIX", "text": "印1/3勝", "marks": {"1087": "○", "1094": "◎", "1095": "▲"}}, "12/9": {"verdict": "HIT", "text": "印3/3勝", "marks": {"1092": "▲", "1095": "◎", "1096": "○"}}, "12/10": {"verdict": "MIX", "text": "印2/3勝", "marks": {"1085": "▲", "1089": "◎", "1094": "○"}}, "12/12": {"verdict": "MIX", "text": "印2/3勝", "marks": {"1086": "▲", "1087": "▲", "1089": "○", "1094": "◎"}}, "12/13": {"verdict": "MIX", "text": "印3/5勝", "marks": {"1086": "▲", "1087": "▲", "1089": "○", "1094": "▲", "1095": "◎", "1097": "▲"}}, "12/14": {"verdict": "MIX", "text": "印1/5勝", "marks": {"1086": "▲", "1087": "◎", "1090": "○", "1092": "▲", "1096": "▲", "1099": "▲"}}, "12/15": {"verdict": "WAIT", "text": "12/15印", "marks": {"1084": "△", "1085": "○", "1087": "△", "1093": "◎", "1094": "△", "1095": "▲"}}}, "data": {"1084": {"12/7": {"diff": -5065, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 2739, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 4087, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -2252, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": -5304, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -1223, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 800, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 5565, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -278, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -1101, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": 3258, "bonus": "未掲載", "synth": "未掲載"}}, "1085": {"12/7": {"diff": -2270, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -1159, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -1357, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -290, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 1522, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -1426, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 4681, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 4232, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -5826, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 4696, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": 52, "bonus": "未掲載", "synth": "未掲載"}}, "1086": {"12/7": {"diff": 1797, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 1783, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -1957, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -78, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 788, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 2348, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 5935, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 1600, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 10688, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 197, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -1461, "bonus": "未掲載", "synth": "未掲載"}}, "1087": {"12/7": {"diff": 2246, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 2565, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 661, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -3467, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 1716, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 2096, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 11159, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -6413, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 704, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 1400, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -2070, "bonus": "未掲載", "synth": "未掲載"}}, "1088": {"12/7": {"diff": -2296, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -643, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 18667, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -2783, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 191, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 441, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 7913, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -2148, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -2667, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -2759, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": 2452, "bonus": "未掲載", "synth": "未掲載"}}, "1089": {"12/7": {"diff": -3072, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 272, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -5478, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": 3326, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": -3119, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 3826, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 2922, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 904, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -4891, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 10652, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -4841, "bonus": "未掲載", "synth": "未掲載"}}, "1090": {"12/7": {"diff": -2064, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -2087, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 1826, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -2826, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": -1130, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 1435, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 5457, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -4594, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 128, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -2017, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -1739, "bonus": "未掲載", "synth": "未掲載"}}, "1091": {"12/7": {"diff": 530, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 4116, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -2061, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": 5370, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 878, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -2626, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": -1959, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -12, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 2232, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 1239, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -4493, "bonus": "未掲載", "synth": "未掲載"}}, "1092": {"12/7": {"diff": -3130, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -5826, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 8986, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -904, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 1609, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -1113, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 6891, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 4848, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 238, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 3797, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -2942, "bonus": "未掲載", "synth": "未掲載"}}, "1093": {"12/7": {"diff": 8232, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -4935, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 6130, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -2635, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 5500, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 1087, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": -1559, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 6370, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 8232, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -603, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -2504, "bonus": "未掲載", "synth": "未掲載"}}, "1094": {"12/7": {"diff": 2052, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -6239, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -2904, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": 5717, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 14826, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 6326, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": -896, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 2635, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -1357, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -962, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -5152, "bonus": "未掲載", "synth": "未掲載"}}, "1095": {"12/7": {"diff": -6239, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -5413, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 893, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": 3246, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 3261, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": 5304, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 2200, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 116, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -1507, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 2861, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -2864, "bonus": "未掲載", "synth": "未掲載"}}, "1096": {"12/7": {"diff": 957, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -2661, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 1426, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -1409, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 4203, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -2722, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": -2165, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -2722, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": 3870, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -2461, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": 174, "bonus": "未掲載", "synth": "未掲載"}}, "1097": {"12/7": {"diff": 1043, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -3490, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 574, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": 2064, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 7768, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -4609, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": -2130, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -2261, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -1667, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -1261, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": 2817, "bonus": "未掲載", "synth": "未掲載"}}, "1098": {"12/7": {"diff": -3699, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": 1484, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": 5478, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -2330, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": 64, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -4913, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 87, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": -452, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -313, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": -4261, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -70, "bonus": "未掲載", "synth": "未掲載"}}, "1099": {"12/7": {"diff": 255, "bonus": "未掲載", "synth": "未掲載"}, "12/8": {"diff": -2687, "bonus": "未掲載", "synth": "未掲載"}, "12/9": {"diff": -1087, "bonus": "未掲載", "synth": "未掲載"}, "12/10": {"diff": -1965, "bonus": "未掲載", "synth": "未掲載"}, "12/11": {"diff": -4696, "bonus": "未掲載", "synth": "未掲載"}, "12/12": {"diff": -4435, "bonus": "未掲載", "synth": "未掲載"}, "12/13": {"diff": 5630, "bonus": "未掲載", "synth": "未掲載"}, "12/14": {"diff": 1887, "bonus": "未掲載", "synth": "未掲載"}, "12/15": {"diff": -3986, "bonus": "未掲載", "synth": "未掲載"}, "12/16": {"diff": 617, "bonus": "未掲載", "synth": "未掲載"}, "12/17": {"diff": -1003, "bonus": "未掲載", "synth": "未掲載"}}}, "banner": "12/11＆12/17予想印反映済み / 12/17全体 -20,386枚 / 11日累計 +75,406枚", "prevRecap": "前日12/17結果：全体-20,386枚（右島-8,842 / 左島-11,544） 候補3/4プラス ※番長特報はB/R・合成未掲載", "nextForecast": {"targetDate": "12/18（金）", "event": "一刀両断（パチ&スロ必勝本 取材企画）", "lead": "12/12〜12/14の推移と12/17の反発（+2,452枚）を踏まえ、1088軸・1086安定・1093戻し狙いで選定。", "marks": [{"mark": "◎", "unit": "1088", "reason": "12/12 +441・12/13 +7,913後の調整を経て12/17 +2,452で反発力あり"}, {"mark": "○", "unit": "1086", "reason": "12/12 +2,348・12/13 +5,935・12/14 +1,600と3日連続プラスの安定軸"}, {"mark": "▲", "unit": "1093", "reason": "12/13 -1,559から12/14 +6,370へ強い戻しを見せる一撃枠"}, {"mark": "△", "unit": "1089・1092", "reason": "1089は3連勝、1092は12/13〜14連勝の連対候補"}, {"mark": "×", "unit": "1091・1096", "reason": "12/12〜14連続マイナス推移のため深追い警戒"}], "stopLine": "朝イチの初当たりが重く、前日比マイナスが膨らむ場合は深追いせずヤメ"}, "predictions": [{"date": "12/8", "event": "一刀両断", "picks": "◎1094 ○1087 ▲1095", "result": "1087 +2,565 / 1094 -6,239 / 1095 -5,413", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "MIX", "label": "印1/3勝"}, {"date": "12/9", "event": "感謝!まってい", "picks": "◎1095 ○1096 ▲1092", "result": "1095 +893 / 1096 +1,426 / 1092 +8,986", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "HIT", "label": "印3/3勝"}, {"date": "12/10", "event": "Over the X", "picks": "◎1089 ○1094 ▲1085", "result": "1089 +3,326 / 1094 +5,717 / 1085 -290", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "MIX", "label": "印2/3勝"}, {"date": "12/11", "event": "11日ゾロ目", "picks": "◎1092 ○1087 ▲1099 △1086・1088・1096", "result": "12/11 印5/6勝（全体12/16台プラス）", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "MIX", "label": "印5/6勝"}, {"date": "12/12", "event": "スロパチステーション 来店取材", "picks": "◎1094 ○1089 ▲1086・1087", "result": "1094 +6,326 / 1089 +3,826 / 1086 +2,348 / 1087 +2,096", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "HIT", "label": "印4/4勝"}, {"date": "12/13", "event": "心を燃やせ（鬼滅の刃景品入荷）", "picks": "◎1095 ○1089 ▲1086・1087・1094・1097", "result": "1095 +2,200 / 1089 +2,922 / 1086 +5,935 / 1087 +11,159 / 1094 -896 / 1097 -2,130", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "MIX", "label": "印4/6勝"}, {"date": "12/14", "event": "PS応援女子！来店（ゼロカク）", "picks": "◎1087 ○1090 ▲1086・1092・1096・1099", "result": "1087 -6,413 / 1090 -4,594 / 1086 +1,600 / 1092 +4,848 / 1096 -2,722 / 1099 +1,887", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "MIX", "label": "印3/6勝"}, {"date": "12/15", "event": "熱烈歓迎×5のつく日", "picks": "◎1093 ○1085 ▲1095 △1084・1087・1094", "result": "反映待ち（マトリクス参照）", "stats": "B/R：未掲載 ｜ 合成：未掲載", "verdict": "WAIT", "label": "12/15印"}, {"date": "12/17", "event": "シンなな色調査隊×スロパチ青", "picks": "◎1097 ○1084 ▲1088 △1086", "result": "全体 -20,386枚 / 1097 +2,817 / 1084 +3,258 / 1088 +2,452 / 1086 -1,461", "stats": "B/R：未掲載 ｜ 合成：未掲載（特報は差枚のみ）", "verdict": "HIT", "label": "3/4プラス（◎○▲的中）"}]}, "juoh": {"id": "juoh", "name": "スマスロ獣王", "storageKey": "juoh_state_v26", "units": ["871", "872", "873", "874", "875", "876"], "dates": ["11/1", "11/2", "11/3", "11/4", "11/5", "11/6", "11/7", "11/8", "11/9", "11/10", "11/11", "11/12", "11/13", "11/14", "11/15", "11/16", "11/17", "11/18", "11/19", "11/20", "11/21", "11/22", "11/23", "11/24", "11/25", "11/26", "11/27", "11/28", "11/29", "11/30", "12/1", "12/2", "12/3", "12/4", "12/5", "12/6", "12/7", "12/8", "12/9", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17"], "events": {"11/1": "なな色調査隊", "11/2": "超絶常識破壊取材", "11/3": "スロパチ青", "11/4": "PS応援女子", "11/5": "熱烈歓迎GODEYE", "11/6": "光告取材", "11/7": "スロパチ青", "11/8": "8のつく日", "11/9": "肉球トラ", "11/10": "Over the X", "11/11": "スロパチ紫ゾロ目", "11/12": "超絶常識破壊取材", "11/13": "鉄カバ探検SP+", "11/14": "なな色調査隊", "11/15": "熱烈歓迎GODEYE", "11/16": "光告取材", "11/17": "スロパチ青", "11/18": "一刀両断", "11/19": "肉球トラモンスター", "11/20": "OverX青 るいぺえ", "11/21": "でちゃう CUBE", "11/22": "超絶常識破壊取材", "11/23": "真骨頂（祝日）", "11/24": "PS応援女子", "11/25": "熱烈歓迎GODEYE", "11/26": "ハーフテン GODEYE", "11/27": "シンなな色 スロパチ青", "11/28": "一刀両断", "11/29": "オススメ全調査取材", "11/30": "Over the X", "12/1": "周年開幕 スロパチ橙", "12/2": "超絶常識破壊取材", "12/3": "鉄カバ探検SP+", "12/4": "PS応援女子", "12/5": "熱烈歓迎GODEYE", "12/6": "スロパチ匠", "12/7": "スロパチ青×新台", "12/8": "一刀両断", "12/9": "まってい感謝", "12/10": "Over the X", "12/11": "11日ゾロ目", "12/12": "スロパチステーション 来店取材", "12/13": "心を燃やせ（鬼滅の刃景品入荷）", "12/14": "PS応援女子！来店（ゼロカク）", "12/15": "熱烈歓迎×5のつく日", "12/16": "光告", "12/17": "シンなな色調査隊×スロパチ青"}, "dateBadges": {"12/2": {"verdict": "MIX", "text": "2/6プラス", "marks": {"871": "×", "872": "○", "873": "△", "874": "▲", "875": "○", "876": "×"}}, "12/3": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "×", "872": "○", "873": "▲", "874": "×", "875": "○", "876": "△"}}, "12/4": {"verdict": "MIX", "text": "2/6プラス", "marks": {"871": "◎", "872": "△", "873": "×", "874": "×", "875": "×", "876": "×"}}, "12/5": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "×", "872": "○", "873": "×", "874": "×", "875": "◎", "876": "×"}}, "12/6": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "×", "872": "▲", "873": "○", "874": "×", "875": "×", "876": "◎"}}, "12/8": {"verdict": "MISS", "text": "1/6プラス", "marks": {"871": "▲", "872": "△", "873": "◎", "874": "×", "875": "○", "876": "×"}}, "12/9": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "○", "872": "◎", "873": "▲", "874": "×", "875": "△", "876": "×"}}, "12/10": {"verdict": "HIT", "text": "◎的中", "marks": {"871": "◎", "872": "▲", "873": "○", "874": "○", "875": "○", "876": "×"}}, "12/11": {"verdict": "MIX", "text": "◎的中", "marks": {"872": "◎", "874": "○", "876": "×", "873": "×", "871": "×"}}, "12/15": {"verdict": "MISS", "text": "ハズレ", "marks": {"871": "◎", "872": "○", "873": "△", "874": "▲", "875": "△", "876": "×"}}, "12/17": {"verdict": "MIX", "text": "○▲的中", "marks": {"872": "◎", "871": "○", "875": "▲", "874": "×", "876": "×"}}, "11/18": {"verdict": "MISS", "text": "2/6プラス", "marks": {"872": "○", "875": "▲"}}, "11/19": {"verdict": "MIX", "text": "2/6プラス", "marks": {"874": "◎", "876": "○"}}, "11/20": {"verdict": "HIT", "text": "3/6プラス", "marks": {"871": "◎", "872": "◎", "873": "○", "874": "△", "875": "▲", "876": "△"}}, "11/21": {"verdict": "MIX", "text": "4/6プラス", "marks": {"871": "△", "872": "×", "873": "◎", "874": "▲", "875": "○", "876": "△"}}, "11/22": {"verdict": "MISS", "text": "2/6プラス", "marks": {"871": "○", "876": "▲"}}, "11/23": {"verdict": "HIT", "text": "5/6プラス", "marks": {"871": "△", "872": "◎", "873": "△", "874": "×", "875": "◎", "876": "×"}}, "11/24": {"verdict": "MISS", "text": "0/6プラス", "marks": {"871": "○", "873": "▲", "874": "○", "875": "△"}}, "11/25": {"verdict": "MISS", "text": "0/6プラス", "marks": {"872": "△", "873": "○"}}, "11/26": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "◎", "873": "◎", "875": "△"}}, "11/27": {"verdict": "MISS", "text": "1/6プラス", "marks": {"871": "▲", "872": "×", "873": "○"}}, "11/28": {"verdict": "MIX", "text": "2/6プラス", "marks": {"871": "△", "872": "○", "875": "▲"}}, "11/29": {"verdict": "MIX", "text": "4/6プラス", "marks": {"871": "×", "872": "◎", "873": "×", "876": "◎"}}, "11/30": {"verdict": "MIX", "text": "2/6プラス", "marks": {"871": "△", "872": "▲", "873": "◎", "874": "×", "876": "×"}}, "12/1": {"verdict": "MIX", "text": "3/6プラス", "marks": {"871": "△", "872": "◎", "873": "×", "874": "▲", "875": "○", "876": "×"}}}, "data": {"871": {"11/1": {"diff": -1696, "bonus": "B40/R5", "synth": "1/135"}, "11/2": {"diff": 400, "bonus": "B64/R14", "synth": "1/104"}, "11/3": {"diff": 522, "bonus": "B67/R10", "synth": "1/99"}, "11/4": {"diff": -3200, "bonus": "B33/R6", "synth": "1/160"}, "11/5": {"diff": -7283, "bonus": "B16/R0", "synth": "1/401"}, "11/6": {"diff": -5826, "bonus": "B32/R4", "synth": "1/205"}, "11/7": {"diff": -609, "bonus": "B62/R11", "synth": "1/107"}, "11/8": {"diff": -4377, "bonus": "B32/R1", "synth": "1/210"}, "11/9": {"diff": -58, "bonus": "B43/R7", "synth": "1/99"}, "11/10": {"diff": 8783, "bonus": "B116/R15", "synth": "1/68"}, "11/11": {"diff": -4587, "bonus": "B25/R2", "synth": "1/222"}, "11/12": {"diff": -3687, "bonus": "B30/R2", "synth": "1/193"}, "11/13": {"diff": -2200, "bonus": "B34/R4", "synth": "1/148"}, "11/14": {"diff": -1560, "bonus": "B45/R5", "synth": "1/135"}, "11/15": {"diff": -1548, "bonus": "B46/R6", "synth": "1/124"}, "11/16": {"diff": -4029, "bonus": "B28/R2", "synth": "1/196"}, "11/17": {"diff": 8058, "bonus": "B104/R11", "synth": "1/58"}, "11/18": {"diff": -1733, "bonus": "B54/R6", "synth": "1/138"}, "11/19": {"diff": -783, "bonus": "B57/R9", "synth": "1/115"}, "11/20": {"diff": 10978, "bonus": "B130/R14", "synth": "1/60"}, "11/21": {"diff": -1852, "bonus": "B48/R4", "synth": "1/139"}, "11/22": {"diff": 35, "bonus": "B70/R6", "synth": "1/102"}, "11/23": {"diff": 6391, "bonus": "B99/R12", "synth": "1/72"}, "11/24": {"diff": -2087, "bonus": "B30/R3", "synth": "1/163"}, "11/25": {"diff": -522, "bonus": "B48/R7", "synth": "1/116"}, "11/26": {"diff": 4261, "bonus": "B82/R16", "synth": "1/77"}, "11/27": {"diff": -3223, "bonus": "B51/R6", "synth": "1/144"}, "11/28": {"diff": 1278, "bonus": "B79/R7", "synth": "1/106"}, "11/29": {"diff": 1939, "bonus": "B65/R9", "synth": "1/103"}, "11/30": {"diff": 1087, "bonus": "B68/R9", "synth": "1/97"}, "12/1": {"diff": 342, "bonus": "B58/R8", "synth": "1/112"}, "12/2": {"diff": 1035, "bonus": "B72/R10", "synth": "1/91"}, "12/3": {"diff": -75, "bonus": "B59/R9", "synth": "1/104"}, "12/4": {"diff": 8377, "bonus": "B92/R11", "synth": "1/72"}, "12/5": {"diff": 383, "bonus": "B67/R8", "synth": "1/105"}, "12/6": {"diff": -3652, "bonus": "B27/R4", "synth": "1/179"}, "12/7": {"diff": -3757, "bonus": "B47/R5", "synth": "1/151"}, "12/8": {"diff": -3235, "bonus": "B18/R1", "synth": "1/221"}, "12/9": {"diff": -1243, "bonus": "B28/R4", "synth": "1/142"}, "12/10": {"diff": 6000, "bonus": "B76/R14", "synth": "1/76"}, "12/11": {"diff": -2974, "bonus": "B34/R3", "synth": "1/166"}, "12/12": {"diff": -4768, "bonus": "B39/R6", "synth": "1/168"}, "12/13": {"diff": 162, "bonus": "B66/R8", "synth": "1/101"}, "12/14": {"diff": -2643, "bonus": "B35/R3", "synth": "1/158"}, "12/15": {"diff": -6130, "bonus": "B24/R2", "synth": "1/257"}, "12/16": {"diff": -2296, "bonus": "B33/R3", "synth": "1/155"}, "12/17": {"diff": 2391, "bonus": "B68/R11", "synth": "1/92"}}, "872": {"11/1": {"diff": -696, "bonus": "B39/R4", "synth": "1/141"}, "11/2": {"diff": 916, "bonus": "B71/R8", "synth": "1/100"}, "11/3": {"diff": -5565, "bonus": "B27/R1", "synth": "1/255"}, "11/4": {"diff": 1101, "bonus": "B78/R8", "synth": "1/109"}, "11/5": {"diff": -1977, "bonus": "B36/R4", "synth": "1/147"}, "11/6": {"diff": 5761, "bonus": "B83/R5", "synth": "1/83"}, "11/7": {"diff": 1635, "bonus": "B57/R4", "synth": "1/94"}, "11/8": {"diff": 4667, "bonus": "B87/R10", "synth": "1/86"}, "11/9": {"diff": 1687, "bonus": "B52/R7", "synth": "1/106"}, "11/10": {"diff": 1183, "bonus": "B59/R9", "synth": "1/91"}, "11/11": {"diff": -2183, "bonus": "B49/R7", "synth": "1/131"}, "11/12": {"diff": -1052, "bonus": "B44/R4", "synth": "1/131"}, "11/13": {"diff": 4072, "bonus": "B69/R9", "synth": "1/79"}, "11/14": {"diff": 6957, "bonus": "B96/R11", "synth": "1/71"}, "11/15": {"diff": 9913, "bonus": "B113/R13", "synth": "1/65"}, "11/16": {"diff": -1835, "bonus": "B20/R2", "synth": "1/158"}, "11/17": {"diff": 6022, "bonus": "B93/R15", "synth": "1/76"}, "11/18": {"diff": 157, "bonus": "B75/R14", "synth": "1/98"}, "11/19": {"diff": -3328, "bonus": "B31/R5", "synth": "1/162"}, "11/20": {"diff": 7710, "bonus": "B104/R10", "synth": "1/73"}, "11/21": {"diff": 4500, "bonus": "B91/R8", "synth": "1/75"}, "11/22": {"diff": -3986, "bonus": "B14/R1", "synth": "1/271"}, "11/23": {"diff": 151, "bonus": "B67/R5", "synth": "1/104"}, "11/24": {"diff": -1965, "bonus": "B18/R0", "synth": "1/195"}, "11/25": {"diff": -3478, "bonus": "B38/R3", "synth": "1/158"}, "11/26": {"diff": -4130, "bonus": "B31/R3", "synth": "1/189"}, "11/27": {"diff": -4717, "bonus": "B42/R5", "synth": "1/162"}, "11/28": {"diff": -4319, "bonus": "B37/R5", "synth": "1/159"}, "11/29": {"diff": 1357, "bonus": "B74/R7", "synth": "1/99"}, "11/30": {"diff": -151, "bonus": "B43/R5", "synth": "1/117"}, "12/1": {"diff": 974, "bonus": "B73/R9", "synth": "1/102"}, "12/2": {"diff": 452, "bonus": "B38/R6", "synth": "1/98"}, "12/3": {"diff": 11159, "bonus": "B122/R10", "synth": "1/58"}, "12/4": {"diff": -881, "bonus": "B27/R4", "synth": "1/142"}, "12/5": {"diff": -2296, "bonus": "B56/R6", "synth": "1/122"}, "12/6": {"diff": 183, "bonus": "B55/R5", "synth": "1/110"}, "12/7": {"diff": 93, "bonus": "B65/R7", "synth": "1/116"}, "12/8": {"diff": -3899, "bonus": "B20/R1", "synth": "1/235"}, "12/9": {"diff": -365, "bonus": "B33/R6", "synth": "1/101"}, "12/10": {"diff": -1687, "bonus": "B69/R9", "synth": "1/122"}, "12/11": {"diff": 6870, "bonus": "B99/R12", "synth": "1/70"}, "12/12": {"diff": -1420, "bonus": "B52/R7", "synth": "1/129"}, "12/13": {"diff": -563, "bonus": "B58/R7", "synth": "1/114"}, "12/14": {"diff": -1339, "bonus": "B20/R2", "synth": "1/134"}, "12/15": {"diff": -983, "bonus": "B33/R3", "synth": "1/120"}, "12/16": {"diff": 1728, "bonus": "B57/R2", "synth": "1/108"}, "12/17": {"diff": -365, "bonus": "B58/R3", "synth": "1/130"}}, "873": {"11/1": {"diff": 139, "bonus": "B58/R7", "synth": "1/100"}, "11/2": {"diff": -209, "bonus": "B65/R8", "synth": "1/109"}, "11/3": {"diff": 3797, "bonus": "B77/R7", "synth": "1/84"}, "11/4": {"diff": -757, "bonus": "B35/R5", "synth": "1/132"}, "11/5": {"diff": -1768, "bonus": "B34/R5", "synth": "1/136"}, "11/6": {"diff": -2748, "bonus": "B11/R1", "synth": "1/243"}, "11/7": {"diff": 4406, "bonus": "B91/R9", "synth": "1/85"}, "11/8": {"diff": -1774, "bonus": "B39/R5", "synth": "1/135"}, "11/9": {"diff": -2696, "bonus": "B58/R7", "synth": "1/137"}, "11/10": {"diff": -3258, "bonus": "B45/R5", "synth": "1/159"}, "11/11": {"diff": -1087, "bonus": "B28/R2", "synth": "1/156"}, "11/12": {"diff": 5478, "bonus": "B101/R9", "synth": "1/76"}, "11/13": {"diff": -3971, "bonus": "B16/R1", "synth": "1/247"}, "11/14": {"diff": 1522, "bonus": "B65/R7", "synth": "1/98"}, "11/15": {"diff": -2200, "bonus": "B47/R7", "synth": "1/137"}, "11/16": {"diff": -2748, "bonus": "B15/R5", "synth": "1/179"}, "11/17": {"diff": -354, "bonus": "B51/R5", "synth": "1/113"}, "11/18": {"diff": -4333, "bonus": "B39/R5", "synth": "1/188"}, "11/19": {"diff": -383, "bonus": "B47/R6", "synth": "1/106"}, "11/20": {"diff": -2296, "bonus": "B45/R7", "synth": "1/134"}, "11/21": {"diff": 8667, "bonus": "B108/R12", "synth": "1/62"}, "11/22": {"diff": -852, "bonus": "B42/R7", "synth": "1/136"}, "11/23": {"diff": 2072, "bonus": "B70/R9", "synth": "1/95"}, "11/24": {"diff": -794, "bonus": "B31/R4", "synth": "1/117"}, "11/25": {"diff": -1038, "bonus": "B54/R6", "synth": "1/120"}, "11/26": {"diff": 1591, "bonus": "B60/R7", "synth": "1/104"}, "11/27": {"diff": -4304, "bonus": "B36/R4", "synth": "1/168"}, "11/28": {"diff": 2991, "bonus": "B87/R9", "synth": "1/92"}, "11/29": {"diff": -3696, "bonus": "B27/R3", "synth": "1/185"}, "11/30": {"diff": 11449, "bonus": "B146/R23", "synth": "1/49"}, "12/1": {"diff": -3130, "bonus": "B21/R3", "synth": "1/190"}, "12/2": {"diff": -1299, "bonus": "B26/R2", "synth": "1/156"}, "12/3": {"diff": 2420, "bonus": "B84/R9", "synth": "1/94"}, "12/4": {"diff": -41, "bonus": "B54/R7", "synth": "1/107"}, "12/5": {"diff": -3710, "bonus": "B29/R3", "synth": "1/196"}, "12/6": {"diff": -4290, "bonus": "B39/R5", "synth": "1/176"}, "12/7": {"diff": -2139, "bonus": "B43/R6", "synth": "1/143"}, "12/8": {"diff": -823, "bonus": "B60/R6", "synth": "1/135"}, "12/9": {"diff": 165, "bonus": "B27/R3", "synth": "1/103"}, "12/10": {"diff": 6725, "bonus": "B96/R12", "synth": "1/81"}, "12/11": {"diff": 339, "bonus": "B23/R1", "synth": "1/104"}, "12/12": {"diff": -249, "bonus": "B51/R6", "synth": "1/119"}, "12/13": {"diff": 6783, "bonus": "B98/R10", "synth": "1/76"}, "12/14": {"diff": -1501, "bonus": "B24/R4", "synth": "1/147"}, "12/15": {"diff": -2574, "bonus": "B13/R2", "synth": "1/205"}, "12/16": {"diff": -371, "bonus": "B37/R7", "synth": "1/94"}, "12/17": {"diff": -800, "bonus": "B10/R0", "synth": "1/185"}}, "874": {"11/1": {"diff": 3232, "bonus": "B74/R13", "synth": "1/84"}, "11/2": {"diff": -1974, "bonus": "B55/R8", "synth": "1/124"}, "11/3": {"diff": 3119, "bonus": "B82/R11", "synth": "1/91"}, "11/4": {"diff": 1957, "bonus": "B71/R9", "synth": "1/97"}, "11/5": {"diff": -1635, "bonus": "B25/R5", "synth": "1/124"}, "11/6": {"diff": -5261, "bonus": "B20/R1", "synth": "1/273"}, "11/7": {"diff": -4145, "bonus": "B20/R4", "synth": "1/206"}, "11/8": {"diff": -5043, "bonus": "B33/R3", "synth": "1/201"}, "11/9": {"diff": 41, "bonus": "B57/R6", "synth": "1/114"}, "11/10": {"diff": -3768, "bonus": "B35/R2", "synth": "1/180"}, "11/11": {"diff": -2980, "bonus": "B26/R4", "synth": "1/159"}, "11/12": {"diff": 3328, "bonus": "B65/R8", "synth": "1/92"}, "11/13": {"diff": -278, "bonus": "B38/R3", "synth": "1/113"}, "11/14": {"diff": -3120, "bonus": "B32/R3", "synth": "1/172"}, "11/15": {"diff": -4609, "bonus": "B14/R0", "synth": "1/304"}, "11/16": {"diff": -1939, "bonus": "B11/R0", "synth": "1/247"}, "11/17": {"diff": 1852, "bonus": "B63/R9", "synth": "1/95"}, "11/18": {"diff": -174, "bonus": "B65/R7", "synth": "1/109"}, "11/19": {"diff": 8696, "bonus": "B113/R14", "synth": "1/69"}, "11/20": {"diff": -1148, "bonus": "B62/R8", "synth": "1/116"}, "11/21": {"diff": -2991, "bonus": "B34/R2", "synth": "1/168"}, "11/22": {"diff": -452, "bonus": "B60/R7", "synth": "1/106"}, "11/23": {"diff": -719, "bonus": "B50/R8", "synth": "1/121"}, "11/24": {"diff": -1814, "bonus": "B16/R1", "synth": "1/201"}, "11/25": {"diff": -4710, "bonus": "B26/R3", "synth": "1/177"}, "11/26": {"diff": 174, "bonus": "B58/R6", "synth": "1/106"}, "11/27": {"diff": -4261, "bonus": "B33/R2", "synth": "1/198"}, "11/28": {"diff": -2130, "bonus": "B59/R7", "synth": "1/130"}, "11/29": {"diff": 5783, "bonus": "B108/R10", "synth": "1/77"}, "11/30": {"diff": -168, "bonus": "B48/R7", "synth": "1/108"}, "12/1": {"diff": -1843, "bonus": "B59/R6", "synth": "1/134"}, "12/2": {"diff": -3594, "bonus": "B26/R4", "synth": "1/198"}, "12/3": {"diff": 5065, "bonus": "B77/R10", "synth": "1/72"}, "12/4": {"diff": -41, "bonus": "B57/R10", "synth": "1/109"}, "12/5": {"diff": 2887, "bonus": "B79/R10", "synth": "1/85"}, "12/6": {"diff": 128, "bonus": "B68/R9", "synth": "1/106"}, "12/7": {"diff": -2870, "bonus": "B34/R4", "synth": "1/147"}, "12/8": {"diff": -991, "bonus": "B47/R6", "synth": "1/130"}, "12/9": {"diff": -3154, "bonus": "B11/R0", "synth": "1/288"}, "12/10": {"diff": 2409, "bonus": "B81/R12", "synth": "1/88"}, "12/11": {"diff": -336, "bonus": "B55/R8", "synth": "1/112"}, "12/12": {"diff": 3587, "bonus": "B77/R11", "synth": "1/72"}, "12/13": {"diff": -2500, "bonus": "B44/R5", "synth": "1/137"}, "12/14": {"diff": -249, "bonus": "B23/R2", "synth": "1/112"}, "12/15": {"diff": -2948, "bonus": "B10/R1", "synth": "1/296"}, "12/16": {"diff": -1513, "bonus": "B10/R0", "synth": "1/240"}, "12/17": {"diff": 635, "bonus": "B63/R7", "synth": "1/104"}}, "875": {"11/1": {"diff": 7188, "bonus": "B104/R13", "synth": "1/71"}, "11/2": {"diff": -1148, "bonus": "B53/R6", "synth": "1/135"}, "11/3": {"diff": 4174, "bonus": "B78/R9", "synth": "1/84"}, "11/4": {"diff": -3316, "bonus": "B21/R1", "synth": "1/207"}, "11/5": {"diff": 3652, "bonus": "B70/R11", "synth": "1/78"}, "11/6": {"diff": -3107, "bonus": "B34/R3", "synth": "1/181"}, "11/7": {"diff": 4464, "bonus": "B95/R7", "synth": "1/84"}, "11/8": {"diff": -806, "bonus": "B60/R5", "synth": "1/123"}, "11/9": {"diff": -461, "bonus": "B59/R6", "synth": "1/111"}, "11/10": {"diff": 12652, "bonus": "B111/R16", "synth": "1/43"}, "11/11": {"diff": -1487, "bonus": "B47/R5", "synth": "1/131"}, "11/12": {"diff": -3362, "bonus": "B45/R5", "synth": "1/163"}, "11/13": {"diff": 10616, "bonus": "B117/R8", "synth": "1/59"}, "11/14": {"diff": 3410, "bonus": "B78/R9", "synth": "1/84"}, "11/15": {"diff": -1913, "bonus": "B39/R5", "synth": "1/143"}, "11/16": {"diff": -1507, "bonus": "B4/R0", "synth": "1/354"}, "11/17": {"diff": -5674, "bonus": "B30/R2", "synth": "1/232"}, "11/18": {"diff": 1922, "bonus": "B87/R14", "synth": "1/97"}, "11/19": {"diff": -1391, "bonus": "B40/R2", "synth": "1/142"}, "11/20": {"diff": -4783, "bonus": "B31/R3", "synth": "1/192"}, "11/21": {"diff": 2565, "bonus": "B62/R7", "synth": "1/87"}, "11/22": {"diff": -2701, "bonus": "B38/R5", "synth": "1/180"}, "11/23": {"diff": 948, "bonus": "B71/R6", "synth": "1/102"}, "11/24": {"diff": -1496, "bonus": "B37/R7", "synth": "1/87"}, "11/25": {"diff": -1171, "bonus": "B56/R3", "synth": "1/144"}, "11/26": {"diff": -1461, "bonus": "B39/R4", "synth": "1/143"}, "11/27": {"diff": 2678, "bonus": "B70/R8", "synth": "1/93"}, "11/28": {"diff": -3942, "bonus": "B26/R3", "synth": "1/193"}, "11/29": {"diff": -5457, "bonus": "B25/R2", "synth": "1/219"}, "11/30": {"diff": -6283, "bonus": "B15/R1", "synth": "1/338"}, "12/1": {"diff": -3930, "bonus": "B48/R3", "synth": "1/149"}, "12/2": {"diff": -3154, "bonus": "B46/R7", "synth": "1/139"}, "12/3": {"diff": -1588, "bonus": "B42/R3", "synth": "1/136"}, "12/4": {"diff": -4333, "bonus": "B20/R1", "synth": "1/250"}, "12/5": {"diff": 2348, "bonus": "B79/R13", "synth": "1/94"}, "12/6": {"diff": -4522, "bonus": "B30/R2", "synth": "1/197"}, "12/7": {"diff": -4362, "bonus": "B34/R4", "synth": "1/190"}, "12/8": {"diff": 4870, "bonus": "B73/R13", "synth": "1/88"}, "12/9": {"diff": 713, "bonus": "B51/R7", "synth": "1/105"}, "12/10": {"diff": 3899, "bonus": "B84/R10", "synth": "1/88"}, "12/11": {"diff": -1936, "bonus": "B6/R0", "synth": "1/315"}, "12/12": {"diff": -870, "bonus": "B50/R8", "synth": "1/115"}, "12/13": {"diff": 2481, "bonus": "B78/R13", "synth": "1/90"}, "12/14": {"diff": -1472, "bonus": "B6/R1", "synth": "1/228"}, "12/15": {"diff": 9710, "bonus": "B108/R14", "synth": "1/57"}, "12/16": {"diff": 6, "bonus": "B25/R2", "synth": "1/116"}, "12/17": {"diff": 3449, "bonus": "B85/R15", "synth": "1/81"}}, "876": {"11/1": {"diff": -1096, "bonus": "B52/R5", "synth": "1/122"}, "11/2": {"diff": -3609, "bonus": "B47/R7", "synth": "1/154"}, "11/3": {"diff": -2965, "bonus": "B47/R5", "synth": "1/140"}, "11/4": {"diff": -4870, "bonus": "B30/R2", "synth": "1/201"}, "11/5": {"diff": 6848, "bonus": "B91/R16", "synth": "1/62"}, "11/6": {"diff": -478, "bonus": "B62/R11", "synth": "1/115"}, "11/7": {"diff": -3791, "bonus": "B39/R4", "synth": "1/170"}, "11/8": {"diff": -2957, "bonus": "B32/R3", "synth": "1/177"}, "11/9": {"diff": 4674, "bonus": "B80/R12", "synth": "1/78"}, "11/10": {"diff": 783, "bonus": "B74/R12", "synth": "1/101"}, "11/11": {"diff": 4435, "bonus": "B92/R8", "synth": "1/79"}, "11/12": {"diff": -3812, "bonus": "B22/R3", "synth": "1/200"}, "11/13": {"diff": 6848, "bonus": "B73/R13", "synth": "1/54"}, "11/14": {"diff": -2780, "bonus": "B36/R3", "synth": "1/161"}, "11/15": {"diff": 2470, "bonus": "B74/R5", "synth": "1/85"}, "11/16": {"diff": -1136, "bonus": "B53/R9", "synth": "1/122"}, "11/17": {"diff": -81, "bonus": "B56/R3", "synth": "1/111"}, "11/18": {"diff": -426, "bonus": "B47/R9", "synth": "1/109"}, "11/19": {"diff": 5783, "bonus": "B93/R15", "synth": "1/71"}, "11/20": {"diff": 2388, "bonus": "B78/R8", "synth": "1/94"}, "11/21": {"diff": 3159, "bonus": "B74/R8", "synth": "1/92"}, "11/22": {"diff": 2275, "bonus": "B79/R8", "synth": "1/90"}, "11/23": {"diff": -1501, "bonus": "B62/R7", "synth": "1/120"}, "11/24": {"diff": -3096, "bonus": "B23/R1", "synth": "1/185"}, "11/25": {"diff": -1171, "bonus": "B59/R6", "synth": "1/126"}, "11/26": {"diff": -2843, "bonus": "B40/R7", "synth": "1/145"}, "11/27": {"diff": -4116, "bonus": "B34/R1", "synth": "1/195"}, "11/28": {"diff": -3362, "bonus": "B57/R6", "synth": "1/142"}, "11/29": {"diff": 6935, "bonus": "B94/R18", "synth": "1/65"}, "11/30": {"diff": -1530, "bonus": "B45/R8", "synth": "1/118"}, "12/1": {"diff": 104, "bonus": "B37/R3", "synth": "1/117"}, "12/2": {"diff": -2009, "bonus": "B42/R5", "synth": "1/133"}, "12/3": {"diff": -3058, "bonus": "B41/R3", "synth": "1/164"}, "12/4": {"diff": 5717, "bonus": "B88/R12", "synth": "1/79"}, "12/5": {"diff": -3896, "bonus": "B24/R3", "synth": "1/206"}, "12/6": {"diff": 12174, "bonus": "B144/R20", "synth": "1/52"}, "12/7": {"diff": -4406, "bonus": "B14/R1", "synth": "1/287"}, "12/8": {"diff": -2736, "bonus": "B24/R2", "synth": "1/185"}, "12/9": {"diff": 168, "bonus": "B35/R4", "synth": "1/93"}, "12/10": {"diff": 12826, "bonus": "B145/R18", "synth": "1/56"}, "12/11": {"diff": 1513, "bonus": "B49/R6", "synth": "1/83"}, "12/12": {"diff": 1670, "bonus": "B77/R9", "synth": "1/95"}, "12/13": {"diff": -3014, "bonus": "B41/R6", "synth": "1/147"}, "12/14": {"diff": -3130, "bonus": "B10/R0", "synth": "1/305"}, "12/15": {"diff": -9, "bonus": "B38/R5", "synth": "1/101"}, "12/16": {"diff": -1896, "bonus": "B9/R0", "synth": "1/259"}, "12/17": {"diff": 7435, "bonus": "B81/R7", "synth": "1/82"}}}, "banner": "11/18-12/1＆12/2-12/10画像確定反映済み / 12/17平均 +2,124枚", "prevRecap": "前日12/17結果：◎872 -365(B58/R3, 1/130) × / ○871 +2,391(B68/R11, 1/92) ◎ / ▲875 +3,449(B85/R15, 1/81) ◎ / ×回避876 +7,435(B81/R7, 1/82) 逆行", "nextForecast": {"targetDate": "12/18（金）", "event": "一刀両断（パチ&スロ必勝本 取材企画）", "lead": "876・875・871が牽引した翌日。872は44kヤメ後7連＆押し戻しで-365枚、873は82Gヤメで様子見。", "marks": [{"mark": "◎", "unit": "876", "reason": "前日+7,435枚・B81/R7・合成1/82の主役格"}, {"mark": "○", "unit": "875", "reason": "前日+3,449枚・B85/R15・合成1/81で安定感トップ"}, {"mark": "▲", "unit": "871", "reason": "前日+2,391枚・B68/R11・合成1/92の差し込み圏"}, {"mark": "△", "unit": "872", "reason": "前日-365枚・B58/R3・合成1/130だが据え置きケア"}, {"mark": "×", "unit": "873", "reason": "B10/R0・合成1/185でデータ不足のため見送り"}], "stopLine": "朝イチ単発＋合成1/140割れで深追い厳禁"}, "predictions": [{"date": "11/18", "event": "一刀両断", "picks": "○872 ▲875", "result": "平均 -764枚", "stats": "平均 -764枚", "verdict": "MISS", "label": "2/6プラス"}, {"date": "11/19", "event": "肉球トラモンスター", "picks": "◎874 ○876", "result": "平均 +1,432枚", "stats": "平均 +1,432枚", "verdict": "MIX", "label": "2/6プラス"}, {"date": "11/20", "event": "OverX青 るいぺえ", "picks": "◎871 ◎872 ○873 △874 ▲875 △876", "result": "平均 +2,142枚", "stats": "平均 +2,142枚", "verdict": "HIT", "label": "3/6プラス"}, {"date": "11/21", "event": "でちゃう CUBE", "picks": "△871 ×872 ◎873 ▲874 ○875 △876", "result": "平均 +2,341枚", "stats": "平均 +2,341枚", "verdict": "MIX", "label": "4/6プラス"}, {"date": "11/22", "event": "超絶常識破壊取材", "picks": "○871 ▲876", "result": "平均 -947枚", "stats": "平均 -947枚", "verdict": "MISS", "label": "2/6プラス"}, {"date": "11/23", "event": "真骨頂（祝日）", "picks": "△871 ◎872 △873 ×874 ◎875 ×876", "result": "平均 +1,224枚", "stats": "平均 +1,224枚", "verdict": "HIT", "label": "5/6プラス"}, {"date": "11/24", "event": "PS応援女子", "picks": "○871 ▲873 ○874 △875", "result": "平均 -1,875枚", "stats": "平均 -1,875枚", "verdict": "MISS", "label": "0/6プラス"}, {"date": "11/25", "event": "熱烈歓迎GODEYE", "picks": "△872 ○873", "result": "平均 -2,015枚", "stats": "平均 -2,015枚", "verdict": "MISS", "label": "0/6プラス"}, {"date": "11/26", "event": "ハーフテン GODEYE", "picks": "◎871 ◎873 △875", "result": "平均 -401枚", "stats": "平均 -401枚", "verdict": "MIX", "label": "3/6プラス"}, {"date": "11/27", "event": "シンなな色 スロパチ青", "picks": "▲871 ×872 ○873", "result": "平均 -2,990枚", "stats": "平均 -2,990枚", "verdict": "MISS", "label": "1/6プラス"}, {"date": "11/28", "event": "一刀両断", "picks": "△871 ○872 ▲875", "result": "平均 -1,581枚", "stats": "平均 -1,581枚", "verdict": "MIX", "label": "2/6プラス"}, {"date": "11/29", "event": "オススメ全調査取材", "picks": "×871 ◎872 ×873 ◎876", "result": "平均 +1,144枚", "stats": "平均 +1,144枚", "verdict": "MIX", "label": "4/6プラス"}, {"date": "11/30", "event": "Over the X", "picks": "△871 ▲872 ◎873 ×874 ×876", "result": "平均 +734枚", "stats": "平均 +734枚", "verdict": "MIX", "label": "2/6プラス"}, {"date": "12/1", "event": "周年開幕 スロパチ橙", "picks": "△871 ◎872 ×873 ▲874 ○875 ×876", "result": "平均 -1,247枚", "stats": "平均 -1,247枚", "verdict": "MIX", "label": "3/6プラス"}]}}};
+const SEED = {"store": "エクス・アリーナ東京", "updatedAt": "2026-12-18T16:45:00+09:00", "machines": {"bancho": {"id": "bancho", "name": "押忍!番長番付", "storageKey": "bancho_banzuke_state_v26", "units": ["1084", "1085", "1086", "1087", "1088", "1089", "1090", "1091", "1092", "1093", "1094", "1095", "1096", "1097", "1098", "1099"], "dates": ["12/7", "12/8", "12/9", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17"], "events": {"12/7": "スロパチ青×新台", "12/8": "一刀両断", "12/9": "まってい感謝", "12/10": "Over the X", "12/11": "11日ゾロ目", "12/12": "スロパチステーション 来店取材", "12/13": "心を燃やせ（鬼滅の刃景品入荷）", "12/14": "PS応援女子！来店（ゼロカク）", "12/15": "熱烈歓迎×5のつく日", "12/16": "光告", "12/17": "シンなな色調査隊×スロパチ青"}, "dateBadges": {}, "data": {}, "banner": "", "prevRecap": "", "nextForecast": {}, "predictions": []}, "juoh": {"id": "juoh", "name": "スマスロ獣王", "storageKey": "juoh_state_v26", "units": ["871", "872", "873", "874", "875", "876"], "dates": [], "events": {}, "dateBadges": {}, "data": {}, "banner": "", "prevRecap": "", "nextForecast": {}, "predictions": []}}};
 let cur = "bancho";
-
-
+let REMOTE_PAYLOAD = null;
 
 const rankOpenState = { S: true, A: false, B: false, C: false };
-function toggleRankSec(rk) {
-  rankOpenState[rk] = !rankOpenState[rk];
-  render();
-}
-function setAllRanks(open) {
-  ["S","A","B","C"].forEach(k => rankOpenState[k] = open);
-  render();
-}
+function toggleRankSec(rk) { rankOpenState[rk] = !rankOpenState[rk]; render(); }
+function setAllRanks(open) { ["S","A","B","C"].forEach(k => rankOpenState[k] = open); render(); }
 
 let evOpen = true;
 function toggleEv() {
   evOpen = !evOpen;
-  document.getElementById("evSummary").style.display = evOpen ? "grid" : "none";
+  document.getElementById("evSummary").style.display = evOpen ? "flex" : "none";
   document.getElementById("evControls").style.display = evOpen ? "flex" : "none";
   document.getElementById("toggleEvBtn").textContent = evOpen ? "イベント別を開く" : "イベント別をたたむ";
 }
@@ -240,6 +210,17 @@ function setEvSort(k, el) {
   document.querySelectorAll(".ev-sort-btn").forEach(b => b.classList.toggle("active", b === el));
   render();
 }
+function sortD(ds) {
+  return [...ds].sort((a,b) => {
+    const [ma,da] = a.split("/").map(Number);
+    const [mb,db] = b.split("/").map(Number);
+    return (ma - mb) || (da - db);
+  });
+}
+function fmt(v) { if (typeof v !== "number") return "—"; return (v > 0 ? "+" : "") + v.toLocaleString("ja-JP"); }
+function cls(v) { return typeof v !== "number" ? "" : (v >= 0 ? "pos" : "neg"); }
+function markCls(mk) { if (mk === "◎") return "m-hon"; if (mk === "○") return "m-tai"; if (mk === "▲") return "m-ana"; if (mk === "△") return "m-ren"; return "m-kai"; }
+
 function calcEventSummary(st) {
   const ds = sortD(st.dates || []);
   const us = st.units || [];
@@ -257,30 +238,17 @@ function calcEventSummary(st) {
       const cell = st.data?.[u]?.[d];
       const v = typeof cell === "object" ? cell?.diff : cell;
       if (typeof v === "number") {
-        e.totalDiff += v;
-        e.totalCells++;
-        dSum += v;
-        dCnt++;
+        e.totalDiff += v; e.totalCells++; dSum += v; dCnt++;
         if (v > 0) e.plusCells++;
         const mk = dayMarks[u];
-        if (mk) {
-          e.markTotal++;
-          if ((mk === "×" && v < 0) || (mk !== "×" && v > 0)) e.markWin++;
-        }
+        if (mk) { e.markTotal++; if ((mk === "×" && v < 0) || (mk !== "×" && v > 0)) e.markWin++; }
       }
     });
-    const dAvg = dCnt ? Math.round(dSum / dCnt) : 0;
-    const verdict = badges[d]?.text || "";
-    e.dayList.push({ date: d, avg: dAvg, verdict });
+    e.dayList.push({ date: d, avg: dCnt ? Math.round(dSum / dCnt) : 0, verdict: badges[d]?.text || "" });
   });
   let arr = Object.values(map);
-  if (document.getElementById("evOnlyMarked")?.checked) {
-    arr = arr.filter(x => x.markTotal > 0);
-  }
-  arr.forEach(x => {
-    x.avg = x.totalCells ? Math.round(x.totalDiff / x.totalCells) : 0;
-    x.winRate = x.markTotal ? (x.markWin / x.markTotal) : -1;
-  });
+  if (document.getElementById("evOnlyMarked")?.checked) arr = arr.filter(x => x.markTotal > 0);
+  arr.forEach(x => { x.avg = x.totalCells ? Math.round(x.totalDiff / x.totalCells) : 0; x.winRate = x.markTotal ? (x.markWin / x.markTotal) : -1; });
   arr.sort((a,b) => {
     if (evSortKey === "win") return (b.winRate - a.winRate) || (b.avg - a.avg);
     if (evSortKey === "days") return (b.days - a.days) || (b.avg - a.avg);
@@ -303,22 +271,44 @@ function toggleMat() {
   document.getElementById("toggleMatBtn").textContent = matOpen ? "マトリクスを開く" : "マトリクスをたたむ";
 }
 
-function loadM(m) {
-  const k = SEED.machines[m].storageKey;
-  try {
-    const r = localStorage.getItem(k);
-    if (!r) return structuredClone(SEED.machines[m]);
-    const o = JSON.parse(r);
-    if (o.updatedAt !== SEED.updatedAt) return structuredClone(SEED.machines[m]);
-    return o;
-  } catch (e) { return structuredClone(SEED.machines[m]); }
+function getActiveUpdatedAt() {
+  return REMOTE_PAYLOAD?.updatedAt || SEED.updatedAt;
 }
-function syncLatest() { localStorage.removeItem(SEED.machines[cur].storageKey); render(); document.getElementById("status").textContent = "最新データに同期しました。"; }
-function sw(m) { cur = m; document.getElementById("tab-bancho").classList.toggle("active", m === "bancho"); document.getElementById("tab-juoh").classList.toggle("active", m === "juoh"); render(); }
-function fmt(v) { if (typeof v !== "number") return "—"; return (v > 0 ? "+" : "") + v.toLocaleString("ja-JP"); }
-function cls(v) { return typeof v !== "number" ? "" : (v >= 0 ? "pos" : "neg"); }
-function sortD(ds) { return [...ds].sort((a,b) => { const [ma,da] = a.split("/").map(Number); const [mb,db] = b.split("/").map(Number); return (ma - mb) || (da - db); }); }
-function markCls(mk) { if (mk === "◎") return "m-hon"; if (mk === "○") return "m-tai"; if (mk === "▲") return "m-ana"; if (mk === "△") return "m-ren"; return "m-kai"; }
+
+function loadM(m) {
+  const key = typeof m === "string" ? m : cur;
+  const seedM = SEED.machines[key] || {};
+  const remoteM = REMOTE_PAYLOAD?.machines?.[key] || {};
+  return {
+    ...seedM,
+    ...remoteM,
+    id: key,
+    name: remoteM.name || seedM.name || key,
+    units: remoteM.units || seedM.units || [],
+    dates: remoteM.dates || seedM.dates || [],
+    events: { ...(seedM.events || {}), ...(remoteM.events || {}) },
+    dateBadges: { ...(seedM.dateBadges || {}), ...(remoteM.dateBadges || {}) },
+    data: { ...(seedM.data || {}), ...(remoteM.data || {}) },
+    predictions: remoteM.predictions || seedM.predictions || []
+  };
+}
+
+function syncLatest() {
+  if (typeof window.exarenaSyncRemote === "function") {
+    window.exarenaSyncRemote(true);
+  } else {
+    render();
+  }
+  document.getElementById("status").textContent = "最新データに同期しました。";
+}
+
+function sw(m) {
+  if (m !== "bancho" && m !== "juoh") return;
+  cur = m;
+  document.getElementById("tab-bancho").classList.toggle("active", m === "bancho");
+  document.getElementById("tab-juoh").classList.toggle("active", m === "juoh");
+  render();
+}
 
 function calcMarkStats(st) {
   const marksOrder = ["◎", "○", "▲", "△", "×"];
@@ -327,17 +317,15 @@ function calcMarkStats(st) {
   const stats = {};
   marksOrder.forEach(m => { stats[m] = { count: 0, win: 0, sum: 0 }; });
   Object.entries(badges).forEach(([d, b]) => {
-    const dayMarks = b.marks || {};
+    const dayMarks = b?.marks || {};
     us.forEach(u => {
       const mk = dayMarks[u];
       if (!mk || !stats[mk]) return;
       const cell = st.data?.[u]?.[d];
       const v = typeof cell === "object" ? cell?.diff : cell;
       if (typeof v !== "number") return;
-      stats[mk].count++;
-      stats[mk].sum += v;
-      const isWin = mk === "×" ? v < 0 : v > 0;
-      if (isWin) stats[mk].win++;
+      stats[mk].count++; stats[mk].sum += v;
+      if ((mk === "×" ? v < 0 : v > 0)) stats[mk].win++;
     });
   });
   return marksOrder.map(m => {
@@ -355,17 +343,34 @@ function calcMarkStats(st) {
 }
 
 function render() {
-  const st = loadM(cur); const ds = sortD(st.dates || []); const us = st.units || []; const evs = st.events || {}; const badges = st.dateBadges || {}; const nf = st.nextForecast || {};
-  document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner} ／ 更新: ${SEED.updatedAt}`;
+  const st = loadM(cur);
+  const ds = sortD(st.dates || []);
+  const us = st.units || [];
+  const evs = st.events || {};
+  const badges = st.dateBadges || {};
+  const nf = st.nextForecast || {};
+  const activeUpdatedAt = getActiveUpdatedAt();
+
+  document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
     <div class="forecast-top"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span></div>
     <div class="forecast-lead">${nf.lead || ""}</div>
     <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span>${x.unit}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
     <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>`;
-  let grand = 0, cells = 0; const uSums = {};
-  us.forEach(u => { let s = 0; ds.forEach(d => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; if (typeof v === "number") { s += v; grand += v; cells++; } }); uSums[u] = s; });
-  const last = ds[ds.length - 1];
+
+  let grand = 0, cells = 0;
+  const uSums = {};
+  us.forEach(u => {
+    let s = 0;
+    ds.forEach(d => {
+      const cell = st.data?.[u]?.[d];
+      const v = typeof cell === "object" ? cell?.diff : cell;
+      if (typeof v === "number") { s += v; grand += v; cells++; }
+    });
+    uSums[u] = s;
+  });
+  const last = ds[ds.length - 1] || "—";
   const lVals = us.map(u => { const cell = st.data?.[u]?.[last]; return typeof cell === "object" ? cell?.diff : cell; }).filter(v => typeof v === "number");
   const lSum = lVals.reduce((a,b) => a + b, 0);
   const lAvg = lVals.length ? Math.round(lSum / lVals.length) : 0;
@@ -374,7 +379,6 @@ function render() {
     <div class="kpi gold"><div class="lbl">最新日（${last}）合計</div><div class="val ${cls(lSum)}">${fmt(lSum)}枚</div></div>
     <div class="kpi"><div class="lbl">最新日 平均</div><div class="val ${cls(lAvg)}">${fmt(lAvg)}枚</div></div>
     <div class="kpi gold"><div class="lbl">累計差枚（${cells}件）</div><div class="val ${cls(grand)}">${fmt(grand)}枚</div></div>`;
-
 
   const evList = calcEventSummary(st);
   const buckets = { S: [], A: [], B: [], C: [] };
@@ -389,7 +393,7 @@ function render() {
     const barW = Math.max(6, Math.min(100, Math.round((plusRate + 15) * 0.85)));
     const barCol = e.avg >= 500 ? "linear-gradient(90deg,#10b981,#eab308)" : (e.avg >= 0 ? "#6366f1" : "#f43f5e");
     const dayChips = e.dayList.map(d => `<span class="ev-day-chip">${d.date} <b class="${cls(d.avg)}">${fmt(d.avg)}</b>${d.verdict ? ` (${d.verdict})` : ""}</span>`).join("");
-    buckets[rk].push(`<div class="ev-card ${rankCls}" onclick="this.classList.toggle('open')" title="クリックで日別内訳を開閉">
+    buckets[rk].push(`<div class="ev-card ${rankCls}" onclick="this.classList.toggle('open')">
       <span class="ev-ribbon ${ribCls}">${rankLbl}</span>
       <div class="ev-head"><span class="ev-name">${e.name}</span><span class="ev-cnt">${e.days}日</span></div>
       <div class="ev-bar-wrap"><div class="ev-bar" style="width:${barW}%;background:${barCol};"></div></div>
@@ -402,6 +406,7 @@ function render() {
       <div class="ev-detail">日別内訳：${dayChips}</div>
     </div>`);
   });
+
   const rankMeta = [
     { key: "S", title: "Sランク（鉄板級）", secCls: "sec-s", ribCls: "r-s" },
     { key: "A", title: "Aランク（狙い目）", secCls: "sec-a", ribCls: "r-a" },
@@ -465,18 +470,19 @@ function render() {
       const isWin = x.mk === "×" ? x.v < 0 : x.v > 0;
       return `<span class="chip ${isWin ? "win" : "lose"}">${x.mk}${x.u} ${fmt(x.v)}</span>`;
     }).join("");
-    return `
-      <div class="pred-card">
-        <div class="pred-top"><span>${p.date}</span><span class="pred-ev" title="${p.event}">${p.event}</span><span class="verdict v-${p.verdict}">${p.label}</span></div>
-        <div class="pred-chips">${chips || `<span class="chip">${p.picks}</span>`}</div>
-        <div class="pred-foot"><span>${avg !== null ? `平均 ${fmt(avg)}` : ""}</span><span>${(p.stats || "").split(" / ")[0]}</span></div>
-      </div>`;
+    return `<div class="pred-card">
+      <div class="pred-top"><span>${p.date}</span><span class="pred-ev" title="${p.event}">${p.event}</span><span class="verdict v-${p.verdict}">${p.label}</span></div>
+      <div class="pred-chips">${chips || `<span class="chip">${p.picks}</span>`}</div>
+      <div class="pred-foot"><span>${avg !== null ? `平均 ${fmt(avg)}` : ""}</span><span>${(p.stats || "").split(" / ")[0]}</span></div>
+    </div>`;
   }).join("");
+
   document.getElementById("mHead").innerHTML = `<tr><th>台番</th>${ds.map(d => {
     const b = badges[d];
     const badgeHtml = b ? `<span class="hd-badge hd-${b.verdict}">${b.text}</span>` : "";
     return `<th>${d}<span class="ev-sub">${evs[d] || ""}</span>${badgeHtml}</th>`;
   }).join("")}<th>累計</th></tr>`;
+
   document.getElementById("mBody").innerHTML = us.map(u => {
     const tds = ds.map(d => {
       const cell = st.data?.[u]?.[d];
@@ -490,6 +496,7 @@ function render() {
     return `<tr><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
 }
+
 function expJSON() { const st = loadM(cur); const b = new Blob([JSON.stringify(st, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.json`; a.click(); }
 function expCSV() { const st = loadM(cur); const rows = ["date,event,unit,diff,bonus,synth,mark"]; sortD(st.dates || []).forEach(d => { (st.units || []).forEach(u => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; const mk = st.dateBadges?.[d]?.marks?.[u] || ""; if (typeof v === "number") rows.push(`${d},"${(st.events?.[d] || "").replace(/"/g,'""')}",${u},${v},"${cell?.bonus||"未掲載"}","${cell?.synth||"未掲載"}","${mk}"`); }); }); const b = new Blob([rows.join("\n")], {type: "text/csv;charset=utf-8"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.csv`; a.click(); }
 render();
@@ -508,42 +515,12 @@ render();
     return `${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
 
-  function deepMerge(base, remote){
-    if(!remote || typeof remote !== 'object') return base;
-    const out = Array.isArray(base) ? [...base] : {...base};
-    for(const k of Object.keys(remote)){
-      const rv = remote[k];
-      const bv = out[k];
-      if(rv && typeof rv === 'object' && !Array.isArray(rv) && bv && typeof bv === 'object' && !Array.isArray(bv)){
-        out[k] = deepMerge(bv, rv);
-      } else {
-        out[k] = rv;
-      }
-    }
-    return out;
-  }
-
   function ensureTopSyncBar(){
     let bar = document.getElementById('exarenaTopSyncBar');
     if(!bar){
       bar = document.createElement('div');
       bar.id = 'exarenaTopSyncBar';
-      bar.style.cssText = [
-        'position:sticky',
-        'top:0',
-        'z-index:9999',
-        'display:flex',
-        'flex-wrap:wrap',
-        'align-items:center',
-        'justify-content:space-between',
-        'gap:8px',
-        'padding:8px 12px',
-        'background:#141210',
-        'color:#f5f0e6',
-        'border-bottom:2px solid #d4af37',
-        'font-size:12px',
-        'box-shadow:0 2px 8px rgba(0,0,0,0.25)'
-      ].join(';');
+      bar.style.cssText = 'position:sticky;top:0;z-index:9999;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#141210;color:#f5f0e6;border-bottom:2px solid #d4af37;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,0.25)';
 
       const left = document.createElement('div');
       left.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
@@ -580,27 +557,10 @@ render();
     el.textContent = statusText ? `最終更新: ${formatted}（${statusText}）` : `最終更新: ${formatted}`;
   }
 
-  function applyStateToPage(obj){
-    try {
-      if(typeof STATE !== 'undefined' && STATE && typeof STATE === 'object'){
-        Object.assign(STATE, obj);
-      }
-    } catch(_e){}
-    try {
-      if(typeof cur !== 'undefined'){
-        cur = obj;
-      }
-    } catch(_e){}
-    try {
-      if(typeof render === 'function') render();
-    } catch(e){
-      console.warn('render() error:', e);
-    }
-    try {
-      if(typeof renderAll === 'function') renderAll();
-    } catch(e){
-      console.warn('renderAll() error:', e);
-    }
+  function applyPayload(payload){
+    if(!payload || typeof payload !== 'object') return;
+    REMOTE_PAYLOAD = payload;
+    if(typeof render === 'function') render();
   }
 
   async function syncRemote(isManual){
@@ -608,11 +568,14 @@ render();
     const btn = document.getElementById('remoteSyncBtn');
     if(btn){ btn.disabled = true; btn.textContent = '同期中...'; }
 
-    let remote = null;
     try {
       const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
       if(!res.ok) throw new Error('HTTP ' + res.status);
-      remote = await res.json();
+      const remote = await res.json();
+      if(!remote || typeof remote !== 'object' || !remote.machines) throw new Error('Invalid JSON');
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(remote)); } catch(_e){}
+      applyPayload(remote);
+      updateLabel(remote.updatedAt, '同期済');
     } catch(fetchErr){
       console.warn('Remote fetch failed:', fetchErr);
       let restored = false;
@@ -620,52 +583,33 @@ render();
         const cached = localStorage.getItem(CACHE_KEY);
         if(cached){
           const parsed = JSON.parse(cached);
-          applyStateToPage(parsed);
+          applyPayload(parsed);
           updateLabel(parsed.updatedAt, 'キャッシュ表示');
           restored = true;
         }
       } catch(_cacheErr){}
       if(!restored){
-        updateLabel(null, '取得失敗');
+        updateLabel(null, isManual ? '取得失敗（再試行可）' : '取得失敗');
       }
-      if(isManual){
-        updateLabel(null, restored ? 'キャッシュ表示' : '取得失敗（再試行可）');
-      }
-      if(btn){ btn.disabled = false; btn.textContent = '🔄 最新データ更新'; }
-      return;
-    }
-
-    try {
-      if(remote && typeof remote === 'object'){
-        const baseObj = (typeof SEED !== 'undefined' && SEED && typeof SEED === 'object') ? SEED : {};
-        const merged = remote.machines ? deepMerge(baseObj, remote) : deepMerge(baseObj, { remote });
-        merged.updatedAt = remote.updatedAt || new Date().toISOString();
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify(merged)); } catch(_e){}
-        applyStateToPage(merged);
-        updateLabel(merged.updatedAt, '同期済');
-      } else {
-        updateLabel(null, 'データ形式注意');
-      }
-    } catch(mergeErr){
-      console.warn('Remote apply failed:', mergeErr);
-      updateLabel(remote && remote.updatedAt, '反映一部失敗');
     } finally {
       if(btn){ btn.disabled = false; btn.textContent = '🔄 最新データ更新'; }
     }
   }
 
-  window.addEventListener('DOMContentLoaded', () => {
+  window.exarenaSyncRemote = syncRemote;
+
+  function boot(){
     ensureTopSyncBar();
-    let initialIso = null;
-    try {
-      if(typeof cur !== 'undefined' && cur && cur.updatedAt) initialIso = cur.updatedAt;
-      else if(typeof SEED !== 'undefined' && SEED && SEED.updatedAt) initialIso = SEED.updatedAt;
-    } catch(_e){}
-    updateLabel(initialIso, '待機中');
+    updateLabel(SEED.updatedAt, '待機中');
     syncRemote(false);
-  });
+  }
+
+  if(document.readyState === 'loading'){
+    window.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 })();
 </script>
-
 </body>
 </html>
