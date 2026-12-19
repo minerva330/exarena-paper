@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>スクショ読込 → data.json</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #14121d;
+      color: #fff;
+    }
+    .box {
+      max-width: 720px;
+      margin: 0 auto;
+      border: 2px solid #6b21a8;
+      border-radius: 14px;
+      background: #1d182b;
+      padding: 16px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: #fef08a;
+      font-weight: 700;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid #6b21a8;
+      background: #2b2340;
+      color: #fff;
+      font-size: 14px;
+    }
+    textarea {
+      font-family: monospace;
+      resize: vertical;
+    }
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+      align-items: center;
+    }
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      background: #3b2d5e;
+      color: #fff;
+    }
+    button.primary {
+      background: #db2777;
+    }
+    .status {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #120f1a;
+      color: #6ee7b7;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .top-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: #f9a8d4;
+      font-size: 13px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <a class="top-link" href="./">← 本体のダッシュボード（index.html）へ戻る</a>
+    <h1>📷 スクショ読込 → data.json 更新</h1>
+
+    <div class="grid">
+      <label>GitHubトークン
+        <input type="password" id="token" placeholder="github_pat_..." />
+      </label>
+      <label>日付
+        <input type="text" id="dateStr" value="12/18" />
+      </label>
+      <label>機種
+        <select id="machine">
+          <option value="bancho">押忍!番長番付 (1084-1099)</option>
+          <option value="juoh">スマスロ獣王 (871-876)</option>
+        </select>
+      </label>
+      <label>イベント名（任意）
+        <input type="text" id="eventName" placeholder="例: 一刀両断" />
+      </label>
+    </div>
+
+    <div class="row">
+      <input type="file" id="fileInput" accept="image/*" style="max-width: 280px;" />
+      <button type="button" id="runOcr">スクショ読込</button>
+      <button type="button" class="primary" id="saveJson">GitHubのdata.jsonに保存</button>
+    </div>
+
+    <label>抽出・確認テキスト（1行に「台番 差枚」）
+      <textarea id="rowsText" rows="10" placeholder="1084 -2450&#10;1085 1820"></textarea>
+    </label>
+
+    <div class="status" id="status">待機中。画像を選んで「スクショ読込」を押してください。</div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "exarena_gh_pat_v1";
+    const OWNER = "minerva330";
+    const REPO = "exarena-paper";
+    const BRANCH = "main";
+    const PATH = "data.json";
+
+    const UNITS = {
+      bancho: new Set(Array.
