@@ -299,7 +299,6 @@ function syncLatest() {
   } else {
     render();
   }
-  document.getElementById("status").textContent = "最新データに同期しました。";
 }
 
 function sw(m) {
@@ -566,17 +565,28 @@ render();
   async function syncRemote(isManual){
     ensureTopSyncBar();
     const btn = document.getElementById('remoteSyncBtn');
+    const stEl = document.getElementById('status');
     if(btn){ btn.disabled = true; btn.textContent = '同期中...'; }
 
     try {
       const res = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: 'no-store' });
       if(!res.ok) throw new Error('HTTP ' + res.status);
-      const remote = await res.json();
-      if(!remote || typeof remote !== 'object' || !remote.machines) throw new Error('Invalid JSON');
+      const text = await res.text();
+      let remote;
+      try {
+        remote = JSON.parse(text);
+      } catch(parseErr){
+        throw new Error('JSON構文エラー: ' + (parseErr && parseErr.message ? parseErr.message : 'parse failed'));
+      }
+      if(!remote || typeof remote !== 'object' || !remote.machines) {
+        throw new Error('machinesキーが不足');
+      }
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(remote)); } catch(_e){}
       applyPayload(remote);
       updateLabel(remote.updatedAt, '同期済');
+      if(stEl) stEl.textContent = '最新データに同期しました。';
     } catch(fetchErr){
+      const errMsg = (fetchErr && fetchErr.message) ? fetchErr.message : String(fetchErr);
       console.warn('Remote fetch failed:', fetchErr);
       let restored = false;
       try {
@@ -584,13 +594,14 @@ render();
         if(cached){
           const parsed = JSON.parse(cached);
           applyPayload(parsed);
-          updateLabel(parsed.updatedAt, 'キャッシュ表示');
+          updateLabel(parsed.updatedAt, `キャッシュ表示 / ${errMsg}`);
           restored = true;
         }
       } catch(_cacheErr){}
       if(!restored){
-        updateLabel(null, isManual ? '取得失敗（再試行可）' : '取得失敗');
+        updateLabel(null, isManual ? `取得失敗: ${errMsg}（再試行可）` : `取得失敗: ${errMsg}`);
       }
+      if(stEl) stEl.textContent = '同期エラー: ' + errMsg;
     } finally {
       if(btn){ btn.disabled = false; btn.textContent = '🔄 最新データ更新'; }
     }
