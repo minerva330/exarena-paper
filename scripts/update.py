@@ -114,7 +114,8 @@ def recap(key, m):
         parts = []
         for u in order:
             c = m["data"][u][d]
-            parts.append(f"{u} {c['diff']:+,}({c['bonus']}, {c['synth']})")
+            extra = c['bonus'] if c.get('synth') in (None, "-") else f"{c['bonus']}, {c['synth']}"
+            parts.append(f"{u} {c['diff']:+,}({extra})")
         m["prevRecap"] = f"前日{d}結果：" + " / ".join(parts)
 
 
@@ -192,20 +193,25 @@ def main():
         days = new.get(key) or {}
         added = False
         for d in sorted(days, key=to_date):
-            if d in m["dates"] or to_date(d) <= to_date(m["dates"][-1]):
+            if d in m["dates"] or to_date(d) >= t:
                 continue
             day = days[d]
             rows = day.get("units") or {}
             if set(rows) != set(m["units"]):
                 log(f"{key} {d}: units mismatch {sorted(rows)}")
-                break
+                continue
             vals = [rows[u][0] for u in m["units"]]
             if "avg" in day and abs(sum(vals) / len(vals) - day["avg"]) > 1:
                 log(f"{key} {d}: average check failed")
-                break
-            for u, (df, bb, rb, den) in rows.items():
-                m["data"][u][d] = {"diff": df, "bonus": f"B{bb}/R{rb}", "synth": f"1/{den}" if den else "-"}
+                continue
+            for u, row in rows.items():
+                if len(row) == 2:  # パチンコ：[差玉, 回転数]
+                    m["data"][u][d] = {"diff": row[0], "bonus": f"{row[1]:,}回転", "synth": "-"}
+                else:  # スロット：[差枚, BB, RB, 合成の分母]
+                    df, bb, rb, den = row
+                    m["data"][u][d] = {"diff": df, "bonus": f"B{bb}/R{rb}", "synth": f"1/{den}" if den else "-"}
             m["dates"].append(d)
+            m["dates"].sort(key=to_date)
             log(f"{key} {d}: added {len(rows)} units")
             evaluate(key, m, d)
             added = True
