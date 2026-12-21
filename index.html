@@ -500,6 +500,7 @@ function renderUpcoming() {
     return `<span class="up-chip${isT ? " tomorrow" : ""}${i >= 3 && !upMore ? " up-hide" : ""}">${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}${whyHtml}</span>`;
   }).join("") + (items.length > 3 ? `<button class="up-more" onclick="upMore=!upMore;renderUpcoming()">${upMore ? "たたむ" : "あと" + (items.length - 3) + "日分を見る"}</button>` : "") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成）</span>` : "");
   applyFold("upcoming");
+  if (typeof normalizeNames === "function") normalizeNames(box);
   box.hidden = false;
 }
 
@@ -671,6 +672,19 @@ function render() {
   const tw = document.querySelector("#matWrap .table-wrap");
   const twKey = cur + ":" + ds.length + ":" + (REMOTE_PAYLOAD ? 1 : 0);
   if (tw && tw.dataset.m !== twKey) { tw.dataset.m = twKey; requestAnimationFrame(() => { tw.scrollLeft = tw.scrollWidth; setTimeout(() => { tw.scrollLeft = tw.scrollWidth; }, 300); }); }
+  normalizeNames(document.body);
+}
+// 表記ゆれの統一：画面上の「吉宗」はすべて「真打吉宗」と表示する（過去に書かれた文章も含む）
+function normalizeNames(root) {
+  if (!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  nodes.forEach(n => {
+    const t = n.nodeValue;
+    if (t.indexOf("吉宗") < 0) return;
+    const u = t.replace(/真打\s?吉宗/g, "\u0000").replace(/吉宗/g, "真打吉宗").replace(/\u0000/g, "真打吉宗");
+    if (u !== t) n.nodeValue = u;
+  });
 }
 
 function expJSON() { const st = loadM(cur); const b = new Blob([JSON.stringify(st, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.json`; a.click(); }
@@ -779,7 +793,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21r";
+  const SITE_VERSION = "2026-12-21s";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
