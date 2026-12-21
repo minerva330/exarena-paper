@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21h">
+<link rel="stylesheet" href="style.css?v=2026-12-21j">
 </head>
 <body>
 <div class="newspaper">
@@ -35,9 +35,10 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="#today">今日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
     <div class="today" id="today" hidden></div>
+    <div class="today tmr" id="tomorrow" hidden></div>
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
@@ -320,7 +321,7 @@ function renderTopics() {
   box.hidden = false;
 }
 
-const FOLD_IDS = { today: "today", topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
+const FOLD_IDS = { today: "today", tomorrow: "tomorrow", topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
 function foldLabel(c) { return c ? `開く<span class="chev">▲</span>` : `閉じる<span class="chev">▲</span>`; }
 function foldBtn(k) { const c = uiGet("fold_" + k, false); return `<button class="fold-btn" id="foldBtn-${k}" onclick="event.stopPropagation();toggleFold('${k}')">${foldLabel(c)}</button>`; }
 function applyFold(k) { const el = document.getElementById(FOLD_IDS[k]); if (el) el.classList.toggle("folded", uiGet("fold_" + k, false)); }
@@ -340,6 +341,58 @@ function heat(v) {
   return v > 0 ? `background: rgba(22,163,74,${a.toFixed(2)});` : `background: rgba(220,38,38,${a.toFixed(2)});`;
 }
 function shortName(n) { return String(n || "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
+const IFGO_MAP = [["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
+// 「吉宗1102・1080（理由）」→ 台番をタップできる形に
+function ifGoHtml(text) {
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const t = String(text || "");
+  const i = t.search(/[（(]/);
+  const head = i >= 0 ? t.slice(0, i) : t, tail = i >= 0 ? t.slice(i) : "";
+  let curKey = null;
+  const parts = head.split(/[・、,]/).map(seg => {
+    let label = seg.trim(); if (!label) return "";
+    const hit = IFGO_MAP.find(([n]) => label.startsWith(n));
+    if (hit) curKey = hit[1];
+    const num = (label.match(/\d{3,4}/) || [])[0];
+    if (curKey && num && MACHINE_CAT[curKey]) return `<span class="ifgo-u" onclick="event.stopPropagation();swGo('${curKey}', ['${num}'])">${esc(label)}</span>`;
+    return esc(label);
+  }).filter(Boolean);
+  return parts.join("・") + (tail ? `<span class="ifgo-r">${esc(tail)}</span>` : "");
+}
+function ifGoLbl(v) { return v === "見送り" ? "それでも行くなら" : (v === "行く" ? "狙い目候補" : "行くなら"); }
+function renderTomorrow() {
+  const box = document.getElementById("tomorrow");
+  if (!box) return;
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
+  const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const md = `${dt.getMonth() + 1}/${dt.getDate()}`;
+  const wd = "日月火水木金土"[dt.getDay()];
+  const v = (REMOTE_PAYLOAD?.upcomingVerdict || {})[md];
+  const ev = (REMOTE_PAYLOAD?.upcomingEvents || {})[md] || "";
+  if (!v && !ev) { box.hidden = true; return; }
+  const vIcon = x => ({ "行く": "🔥行く", "様子見": "🤔様子見", "見送り": "💤見送り" }[x] || x);
+  const vCls = x => ({ "行く": "vd-go", "様子見": "vd-maybe", "見送り": "vd-skip" }[x] || "vd-maybe");
+  // 明日の予想がすでに出ていれば（翌日分の nextForecast）その◎○も出す
+  const picks = Object.keys(MACHINE_CAT).map(k => ({ k, m: loadM(k) })).filter(x => (x.m?.nextForecast?.targetDate || "").startsWith(md)).map(x => {
+    const g = mk => (x.m.nextForecast.marks || []).find(r => r.mark === mk)?.unit;
+    const a = g("◎"), b = g("○"); if (!a && !b) return "";
+    const us = q => String(q || "").split(/[・,、\s]+/).filter(Boolean);
+    const arr = js => JSON.stringify(js).replace(/"/g, "&quot;");
+    return `<span class="tpick" onclick="swGo('${x.k}', ${arr([...us(a), ...us(b)])})">${shortName(x.m.name)}${a ? `<span class="mk">◎${a}</span>` : ""}${b ? `<span class="mk2">○${b}</span>` : ""}</span>`;
+  }).join("");
+  let body = "";
+  if (v?.v === "見送り") {
+    body += `<div class="skip-banner"><div class="skip-title">🛑 明日は行かない方がいい日</div>${v.why ? `<div class="skip-why">${esc(v.why)}</div>` : ""}${v.ifGo ? `<div class="skip-ifgo">それでも行くなら：<b>${ifGoHtml(v.ifGo)}</b></div>` : ""}</div>`;
+  } else if (v) {
+    body += `<div class="today-sec today-why2">${esc(v.why || "")}${v.ifGo ? `<span class="ifgo">${ifGoLbl(v.v)}：<b>${ifGoHtml(v.ifGo)}</b></span>` : ""}</div>`;
+  }
+  body += picks ? `<div class="today-sec"><span class="today-lbl">明日の狙い目（タップでその台を表示）</span><div class="today-picks">${picks}</div></div>`
+               : `<div class="today-sec tmr-note">機種ごとの◎○予想は、明日の朝6時ごろに出ます</div>`;
+  box.innerHTML = `<div class="today-head fold-hd" onclick="toggleFold('tomorrow')"><span class="today-badge tmr-badge">明日 ${md}（${wd}）の結論</span>${v ? `<span class="vd ${vCls(v.v)}">${vIcon(v.v)}</span>` : ""}${foldBtn("tomorrow")}<span class="today-ev">${esc(ev)}</span></div>${body}`;
+  applyFold("tomorrow");
+  box.hidden = false;
+}
 function renderToday() {
   const box = document.getElementById("today");
   if (!box) return;
@@ -365,15 +418,6 @@ function renderToday() {
     const arr = js => JSON.stringify(js).replace(/"/g, "&quot;");
     return `<span class="tpick" onclick="swGo('${x.k}', ${arr([...us(a), ...us(b)])})">${x.name}${a ? `<span class="mk" onclick="event.stopPropagation();swGo('${x.k}', ${arr(us(a))})">◎${a}</span>` : ""}${b ? `<span class="mk2" onclick="event.stopPropagation();swGo('${x.k}', ${arr(us(b))})">○${b}</span>` : ""}</span>`;
   }).join("");
-  // 明日
-  let nextHtml = "";
-  if (tgtMD) {
-    const [m, d] = tgtMD.split("/").map(Number);
-    const dt = new Date(2026, m - 1, d + 1);
-    const nmd = `${dt.getMonth() + 1}/${dt.getDate()}`;
-    const nv = verdicts[nmd];
-    if (nv || upEv[nmd]) nextHtml = `<div class="today-sec"><span class="today-lbl">明日 ${nmd}</span><div class="today-next">${nv ? `<span class="vd ${vCls(nv.v)}">${vIcon(nv.v)}</span>` : ""}<span>${esc(upEv[nmd] || "")}</span>${nv?.why ? `<span class="today-why">${esc(nv.why)}</span>` : ""}${nv?.ifGo && nv.v !== "行く" ? `<span class="ifgo">${nv.v === "見送り" ? "それでも行くなら" : "行くなら"}：<b>${esc(nv.ifGo)}</b></span>` : ""}</div></div>`;
-  }
   // 前日の答え合わせ（最新データ日の予想と結果）
   let lastD = null;
   ms.forEach(x => { const d = sortD(x.m.dates).slice(-1)[0]; if (!lastD || sortD([lastD, d])[1] === d) lastD = d; });
@@ -393,10 +437,10 @@ function renderToday() {
   });
   if (items.length) ansHtml = `<div class="today-sec"><span class="today-lbl">${lastD} 予想の答え合わせ</span><div class="ans">${items.join("")}</div><div class="ans-sum">◎○▲のうち ${hit}/${tot} 台がプラス</div></div>`;
   box.innerHTML = `<div class="today-head fold-hd" onclick="toggleFold('today')"><span class="today-badge">今日 ${esc(tgt)} の結論</span>${todayV ? `<span class="vd ${vCls(todayV.v)}">${vIcon(todayV.v)}</span>` : ""}${foldBtn("today")}<span class="today-ev">${esc(ev)}</span></div>
-    ${todayV?.v === "見送り" ? `<div class="skip-banner"><div class="skip-title">🛑 今日は行かない方がいい日</div>${todayV.why ? `<div class="skip-why">${esc(todayV.why)}</div>` : ""}${todayV.ifGo ? `<div class="skip-ifgo">それでも行くなら：<b>${esc(todayV.ifGo)}</b></div>` : ""}</div>` : ""}
-    ${todayV && todayV.v !== "見送り" && todayV.why ? `<div class="today-sec today-why2">${esc(todayV.why)}</div>` : ""}
+    ${todayV?.v === "見送り" ? `<div class="skip-banner"><div class="skip-title">🛑 今日は行かない方がいい日</div>${todayV.why ? `<div class="skip-why">${esc(todayV.why)}</div>` : ""}${todayV.ifGo ? `<div class="skip-ifgo">それでも行くなら：<b>${ifGoHtml(todayV.ifGo)}</b></div>` : ""}</div>` : ""}
+    ${todayV && todayV.v !== "見送り" && todayV.why ? `<div class="today-sec today-why2">${esc(todayV.why)}${todayV.ifGo ? `<span class="ifgo">${ifGoLbl(todayV.v)}：<b>${ifGoHtml(todayV.ifGo)}</b></span>` : ""}</div>` : ""}
     ${picks ? `<div class="today-sec${todayV?.v === "見送り" ? " dim" : ""}"><span class="today-lbl">${todayV?.v === "見送り" ? "機種ごとの候補（参考）" : "狙い目"}（タップでその台を表示）</span><div class="today-picks">${picks}</div></div>` : ""}
-    ${nextHtml}${ansHtml}`;
+    ${ansHtml}`;
   applyFold("today");
   box.hidden = false;
 }
@@ -422,7 +466,7 @@ function renderUpcoming() {
     const vIcon = v ? ({ "行く": "🔥行く", "様子見": "🤔様子見", "見送り": "💤見送り" }[v.v] || v.v) : "";
     const vHtml = v ? `<span class="vd ${vc}">${vIcon}</span>` : "";
     const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const whyHtml = (v?.why ? `<span class="why">${esc(v.why)}</span>` : "") + (v?.ifGo && v.v !== "行く" ? `<span class="why ifgo-up">${v.v === "見送り" ? "それでも行くなら" : "行くなら"}：${esc(v.ifGo)}</span>` : "");
+    const whyHtml = (v?.why ? `<span class="why">${esc(v.why)}</span>` : "") + (v?.ifGo ? `<span class="why ifgo-up">${ifGoLbl(v.v)}：${ifGoHtml(v.ifGo)}</span>` : "");
     return `<span class="up-chip${isT ? " tomorrow" : ""}${i >= 3 && !upMore ? " up-hide" : ""}">${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}${whyHtml}</span>`;
   }).join("") + (items.length > 3 ? `<button class="up-more" onclick="upMore=!upMore;renderUpcoming()">${upMore ? "たたむ" : "あと" + (items.length - 3) + "日分を見る"}</button>` : "") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成）</span>` : "");
   applyFold("upcoming");
@@ -442,6 +486,7 @@ function render() {
   renderUpcoming();
   renderTopics();
   renderToday();
+  renderTomorrow();
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
@@ -696,7 +741,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21h";
+  const SITE_VERSION = "2026-12-21j";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
