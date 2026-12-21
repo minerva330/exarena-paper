@@ -136,6 +136,27 @@ def synth_den(m, u, days):
     return round(g / bb) if bb else None
 
 
+def stop_line(m):
+    """機種ごとの撤退ライン。過去データの「勝った台」と「負けた台」の合成確率の中央値から線を引く。"""
+    win, lose = [], []
+    for u in m["units"]:
+        for d in m["dates"]:
+            c = m["data"].get(u, {}).get(d, {})
+            ms = re.match(r"1/(\d+)", str(c.get("synth", "")))
+            v = diff(m, u, d)
+            if not ms or v is None:
+                continue
+            (win if v > 0 else lose).append(int(ms.group(1)))
+    if not win and not lose:  # 合成が無い（パチンコなど）
+        return "回りが悪く、投資がかさむ展開なら深追いせずヤメ（データから決められる基準がまだありません）"
+    if len(win) < 8 or len(lose) < 8:
+        return f"データがまだ少ないため目安なし（勝ち台{len(win)}件・負け台{len(lose)}件）。朝イチから大きく凹む展開なら深追いしない"
+    med = lambda a: sorted(a)[len(a) // 2]
+    w, l = med(win), med(lose)
+    th = round((w + l) / 2) if l > w else w
+    return f"朝イチから合成1/{th}より重い展開なら深追いせずヤメ（この機種の過去{len(m['dates'])}日：勝ち台の合成は中央値1/{w}、負け台は1/{l}）"
+
+
 def auto_forecast(key, m, target):
     """Claudeの予想がない日のための自動の印。通算成績・直近の合成・前日の凹みを点数化。"""
     us, ds = m["units"], m["dates"]
@@ -166,7 +187,7 @@ def auto_forecast(key, m, target):
     return {
         "targetDate": label(target), "event": m["events"].get(md(target), ""),
         "lead": f"（自動選定）直近{len(window)}日の成績・直近3日の合成・前日の凹みからの戻りを点数化して選びました。",
-        "marks": marks, "stopLine": "朝イチから合成1/140より重い展開なら深追いせずヤメ", "auto": True,
+        "marks": marks, "stopLine": stop_line(m), "auto": True,
     }
 
 
