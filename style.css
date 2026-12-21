@@ -229,3 +229,12 @@
   .ev-rank-body { display: none; padding: 0 12px 12px; }
   .ev-rank-sec.open .ev-rank-body { display: block; }
   .ev-rank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px; }
+
+.today.tmr { border-color: #a78bfa; background: #1a1033; }
+.tmr-badge { background: linear-gradient(90deg, #7c3aed, #2563eb) !important; }
+.today.tmr.folded > :not(.today-head) { display: none !important; }
+.tmr-note { font-size: 11.5px; color: #a5b4fc; font-weight: 800; }
+.today-why2 .ifgo { display: block; margin-top: 7px; font-size: 12.5px; }
+.ifgo-u { display: inline-block; text-decoration: underline; text-decoration-color: #fde68a; text-underline-offset: 3px; cursor: pointer; padding: 0 1px; }
+.ifgo-u:active { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.ifgo-r { font-weight: 700; color: #cbd5e1; font-size: 11.5px; margin-left: 2px; }
