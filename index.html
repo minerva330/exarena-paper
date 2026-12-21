@@ -39,6 +39,21 @@
   .up-chip .why { flex-basis: 100%; font-size: 11.5px; color: #fde68a; font-weight: 700; line-height: 1.45; padding-top: 3px; border-top: 1px dashed rgba(254,240,138,0.35); margin-top: 3px; }
   .up-src { margin-left: auto; font-size: 10.5px; color: #cbd5e1; }
   .up-src a { color: #fef08a; }
+  .topics { background: linear-gradient(135deg, #fff7ed 0%, #fdf2f8 100%); border: 2px solid #f97316; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+  .topics-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  .topics-badge { background: #f97316; color: #fff; font-weight: 900; font-size: 12px; padding: 3px 10px; border-radius: 999px; }
+  .topics-sub { font-size: 11px; color: #9a3412; font-weight: 800; }
+  .tp-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; }
+  .tp-row { background: #fff; border: 1px solid #fed7aa; border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+  .tp-row:hover { border-color: #f97316; }
+  .tp-name { font-size: 12px; font-weight: 900; color: #4a044e; }
+  .tp-count { font-size: 18px; font-weight: 900; color: #c2410c; margin-right: 2px; }
+  .tp-zero { font-size: 12px; color: #94a3b8; font-weight: 800; }
+  .tp-best { font-size: 11px; color: #334155; font-weight: 800; }
+  .tp-hits { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
+  .tp-hits-label { font-size: 11px; font-weight: 900; color: #9a3412; }
+  .tp-hit { font-size: 11.5px; font-weight: 800; background: #fff; border: 1px solid #fdba74; border-radius: 8px; padding: 2px 8px; color: #1e1b4b; }
+  .tp-hit .new { background: #ef4444; color: #fff; border-radius: 5px; padding: 0 4px; margin-right: 3px; font-size: 10px; }
   .recap-ticker { background: linear-gradient(90deg, #fdf2f8 0%, #fef9c3 50%, #ecfeff 100%); border: 2px dashed var(--pink); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 900; color: #4a044e; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .recap-badge { background: #be123c; color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 11px; }
   .forecast-box { background: linear-gradient(135deg, #4c1d95 0%, #be185d 55%, #ea580c 100%); color: #fff; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; border: 3px solid var(--gold); }
@@ -170,6 +185,7 @@
   </div>
   <div class="body">
     <div class="upcoming" id="upcoming" hidden></div>
+    <div class="topics" id="topics" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
     <div class="forecast-box" id="forecastBox"></div>
     <div class="kpis" id="kpis"></div>
@@ -389,6 +405,44 @@ function calcMarkStats(st) {
   });
 }
 
+const TOPIC_MIN = 5000;
+function renderTopics() {
+  const box = document.getElementById("topics");
+  if (!box) return;
+  const slots = Object.keys(MACHINE_CAT).filter(k => MACHINE_CAT[k] === "slot");
+  const ms = slots.map(k => loadM(k)).filter(m => (m.dates || []).length);
+  if (!ms.length) { box.hidden = true; return; }
+  // 対象の月 = いちばん新しいデータの月
+  let latest = null;
+  ms.forEach(m => { const d = sortD(m.dates).slice(-1)[0]; if (!latest || sortD([latest, d])[1] === d) latest = d; });
+  const month = Number(latest.split("/")[0]);
+  const hits = [];
+  const rows = ms.map(m => {
+    let cnt = 0, best = null;
+    m.dates.filter(d => Number(d.split("/")[0]) === month).forEach(d => {
+      m.units.forEach(u => {
+        const c = m.data?.[u]?.[d]; const v = typeof c === "object" ? c?.diff : c;
+        if (typeof v === "number" && v >= TOPIC_MIN) {
+          cnt++; hits.push({ key: m.id, name: m.name, u, d, v });
+          if (!best || v > best.v) best = { u, d, v };
+        }
+      });
+    });
+    return { key: m.id, name: m.name, cnt, best, days: m.dates.filter(d => Number(d.split("/")[0]) === month).length };
+  }).sort((a, b) => b.cnt - a.cnt);
+  const short = n => n.replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
+  const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
+  const newest = recent[0];
+  const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 10);
+  box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">スロットで1日+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た台の回数（タップでその機種へ）</span></div>
+    <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="sw('${r.key}')">
+      <div class="tp-name">${short(r.name)} <span class="tp-best">（${r.days}日分）</span></div>
+      ${r.cnt ? `<div><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span> <span class="tp-best">最高 ${r.best.u}番台 <span class="${r.best.v >= 10000 ? "rainbow" : "pos"}">${fmt(r.best.v)}</span>（${r.best.d}）</span></div>` : `<div class="tp-zero">まだなし</div>`}
+    </div>`).join("")}</div>
+    ${hitOrder.length ? `<div class="tp-hits"><span class="tp-hits-label">最近の+${(TOPIC_MIN/1000)}千枚超え</span>${hitOrder.map(h => `<span class="tp-hit">${h.d === newest ? '<span class="new">NEW</span>' : ""}${h.d} ${short(h.name)} ${h.u} <span class="${h.v >= 10000 ? "rainbow" : "pos"}">${fmt(h.v)}</span></span>`).join("")}</div>` : ""}`;
+  box.hidden = false;
+}
+
 function renderUpcoming() {
   const box = document.getElementById("upcoming");
   const up = REMOTE_PAYLOAD?.upcomingEvents || {};
@@ -427,6 +481,7 @@ function render() {
 
   document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   renderUpcoming();
+  renderTopics();
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
     <div class="forecast-top"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span></div>
