@@ -26,7 +26,7 @@
       <div class="tabs">
         <button class="tab active" id="tab-bancho" data-cat="slot" onclick="swTab('bancho')" data-full="押忍!番長番付（1084-1099）"><b>番長番付</b><small>1084-1099</small></button>
         <button class="tab" id="tab-juoh" data-cat="slot" onclick="swTab('juoh')" data-full="スマスロ獣王（871-876）"><b>獣王</b><small>871-876</small></button>
-        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swTab('yoshimune')" data-full="真打 吉宗（1079-1083・1100-1104）"><b>吉宗</b><small>1079-1083・1100-1104</small></button>
+        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swTab('yoshimune')" data-full="真打吉宗（1079-1083・1100-1104）"><b>真打吉宗</b><small>1079-1083・1100-1104</small></button>
         <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="swTab('okigorgeous')" data-full="沖ドキ!ゴージャス（844-850）"><b>沖ドキゴージャス</b><small>844-850</small></button>
         <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swTab('okiduo')" data-full="沖ドキ!DUOアンコール（851-863）"><b>沖ドキDUO</b><small>851-863</small></button>
         <button class="tab" id="tab-hokuto" data-cat="slot" onclick="swTab('hokuto')" data-full="スマスロ北斗の拳（758-765）"><b>北斗の拳</b><small>758-765</small></button>
@@ -321,7 +321,7 @@ function renderTopics() {
     });
     return { key: m.id, name: m.name, cnt, best, nu: (m.units || []).length, days: m.dates.filter(d => Number(d.split("/")[0]) === month).length };
   }).sort((a, b) => b.cnt - a.cnt);
-  const short = n => n.replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
+  const short = n => n.replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "真打").replace(" 30Φ", "");
   const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
@@ -355,8 +355,8 @@ function heat(v) {
   const a = Math.min(Math.abs(v) / 6000, 1) * 0.32 + 0.04;
   return v > 0 ? `background: rgba(22,163,74,${a.toFixed(2)});` : `background: rgba(220,38,38,${a.toFixed(2)});`;
 }
-function shortName(n) { return String(n || "").replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
-const IFGO_MAP = [["バジリスク", "basilisk4"], ["バジ", "basilisk4"], ["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
+function shortName(n) { return String(n || "").replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "真打").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
+const IFGO_MAP = [["真打吉宗", "yoshimune"], ["バジリスク", "basilisk4"], ["バジ", "basilisk4"], ["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
 // 「吉宗1102・1080（理由）」→ 台番をタップできる形に
 function ifGoHtml(text) {
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -365,7 +365,7 @@ function ifGoHtml(text) {
   const head = i >= 0 ? t.slice(0, i) : t, tail = i >= 0 ? t.slice(i) : "";
   let curKey = null;
   const parts = head.split(/[・、,]/).map(seg => {
-    let label = seg.trim(); if (!label) return "";
+    let label = seg.trim().replace(/^吉宗/, "真打吉宗"); if (!label) return "";
     const hit = IFGO_MAP.find(([n]) => label.startsWith(n));
     if (hit) curKey = hit[1];
     const num = (label.match(/\d{3,4}/) || [])[0];
@@ -779,7 +779,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21q";
+  const SITE_VERSION = "2026-12-21r";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
