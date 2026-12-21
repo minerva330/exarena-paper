@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21o">
+<link rel="stylesheet" href="style.css?v=2026-12-21p">
 </head>
 <body>
 <div class="newspaper">
@@ -31,6 +31,7 @@
         <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swTab('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
         <button class="tab" id="tab-hokuto" data-cat="slot" onclick="swTab('hokuto')">スマスロ北斗の拳（758-765）</button>
         <button class="tab" id="tab-tensei2" data-cat="slot" onclick="swTab('tensei2')">北斗 転生の章2（906-909）</button>
+        <button class="tab" id="tab-basilisk4" data-cat="slot" onclick="swTab('basilisk4')">バジリスクIV（新台）</button>
         <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swTab('garo12')" hidden>e牙狼12（541-555・586-600）</button>
       </div>
     </div>
@@ -214,11 +215,16 @@ function syncLatest() {
   document.getElementById("status").textContent = "最新データに同期しました。";
 }
 
-const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", hokuto: "slot", tensei2: "slot", garo12: "pachi" };
+const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", hokuto: "slot", tensei2: "slot", basilisk4: "slot", garo12: "pachi" };
 const lastByCat = { slot: "bancho", pachi: "garo12" };
 function showCat(c) {
   ["slot", "pachi"].forEach(k => { const b = document.getElementById("cat-" + k); if (b) b.classList.toggle("active", k === c); });
-  document.querySelectorAll(".tabs .tab[data-cat]").forEach(b => { b.hidden = b.dataset.cat !== c; });
+  document.querySelectorAll(".tabs .tab[data-cat]").forEach(b => {
+    const k = b.id.replace("tab-", "");
+    const has = (loadM(k).dates || []).length > 0;
+    b.hidden = b.dataset.cat !== c || !has;  // データがまだ無い機種（新台など）は出さない
+    if (has && /（新台）$/.test(b.textContent)) { const us = loadM(k).units || []; if (us.length) b.textContent = b.textContent.replace("（新台）", `（${us[0]}-${us[us.length - 1]}）`); }
+  });
 }
 function swCat(c) {
   if (!lastByCat[c]) return;
@@ -314,7 +320,7 @@ function renderTopics() {
     });
     return { key: m.id, name: m.name, cnt, best, nu: (m.units || []).length, days: m.dates.filter(d => Number(d.split("/")[0]) === month).length };
   }).sort((a, b) => b.cnt - a.cnt);
-  const short = n => n.replace(/^L/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
+  const short = n => n.replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
   const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
@@ -348,8 +354,8 @@ function heat(v) {
   const a = Math.min(Math.abs(v) / 6000, 1) * 0.32 + 0.04;
   return v > 0 ? `background: rgba(22,163,74,${a.toFixed(2)});` : `background: rgba(220,38,38,${a.toFixed(2)});`;
 }
-function shortName(n) { return String(n || "").replace(/^L/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
-const IFGO_MAP = [["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
+function shortName(n) { return String(n || "").replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
+const IFGO_MAP = [["バジリスク", "basilisk4"], ["バジ", "basilisk4"], ["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
 // 「吉宗1102・1080（理由）」→ 台番をタップできる形に
 function ifGoHtml(text) {
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -511,6 +517,7 @@ function render() {
   renderToday();
   renderTomorrow();
   renderSched();
+  showCat(MACHINE_CAT[cur]);
   { const mn = document.getElementById("machSecName"); if (mn) mn.textContent = document.getElementById("tab-" + cur)?.textContent || st.name || ""; }
   renderFloor();
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
@@ -771,7 +778,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21o";
+  const SITE_VERSION = "2026-12-21p";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
