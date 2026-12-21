@@ -131,7 +131,8 @@
     </div>
     <div class="tabs">
       <button class="tab active" id="tab-bancho" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
-      <button class="tab" id="tab-juoh" onclick="sw('juoh')">スマスロ獣王（871-876・全47日）</button>
+      <button class="tab" id="tab-juoh" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
+      <button class="tab" id="tab-yoshimune" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
     </div>
   </div>
   <div class="body">
@@ -303,10 +304,10 @@ function syncLatest() {
 }
 
 function sw(m) {
-  if (m !== "bancho" && m !== "juoh") return;
+  const keys = ["bancho", "juoh", "yoshimune"];
+  if (!keys.includes(m)) return;
   cur = m;
-  document.getElementById("tab-bancho").classList.toggle("active", m === "bancho");
-  document.getElementById("tab-juoh").classList.toggle("active", m === "juoh");
+  keys.forEach(k => { const el = document.getElementById("tab-" + k); if (el) el.classList.toggle("active", m === k); });
   render();
 }
 
