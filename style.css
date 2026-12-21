@@ -243,3 +243,6 @@
 .sched-mini .sm-next b { color: #fde68a; }
 .sched-mini .sm-rule { font-size: 10px; color: #bfb6a3; }
 .jump a.jump-ext { background: #fef08a; color: #831843; border-color: #fef08a; }
+.mach-sec { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; padding: 6px 12px; background: linear-gradient(90deg, #db2777, #f97316); color: #fff; border-radius: 10px; font-weight: 900; font-size: 15px; scroll-margin-top: 110px; }
+.mach-sec-ic { font-size: 12px; }
+.mach-sec-sub { font-size: 12px; opacity: .9; }
