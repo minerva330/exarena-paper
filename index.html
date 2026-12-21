@@ -217,14 +217,30 @@ function syncLatest() {
 
 const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", hokuto: "slot", tensei2: "slot", basilisk4: "slot", garo12: "pachi" };
 const lastByCat = { slot: "bancho", pachi: "garo12" };
+// ["851","852","853","858"] → "851-853・858"
+function unitRangeText(units) {
+  const ns = [...new Set(units.map(Number))].filter(n => !isNaN(n)).sort((a, b) => a - b);
+  const out = []; let st = null, pv = null;
+  ns.forEach(n => { if (st === null) { st = pv = n; } else if (n === pv + 1) { pv = n; } else { out.push(st === pv ? `${st}` : `${st}-${pv}`); st = pv = n; } });
+  if (st !== null) out.push(st === pv ? `${st}` : `${st}-${pv}`);
+  return out.join("・");
+}
 function showCat(c) {
   ["slot", "pachi"].forEach(k => { const b = document.getElementById("cat-" + k); if (b) b.classList.toggle("active", k === c); });
   document.querySelectorAll(".tabs .tab[data-cat]").forEach(b => {
     const k = b.id.replace("tab-", "");
     const has = (loadM(k).dates || []).length > 0;
     b.hidden = b.dataset.cat !== c || !has;  // データがまだ無い機種（新台など）は出さない
+    // 台番の表記は、最新日に稼働している台から作る（撤去・増台があれば自動で変わる）
     const sm = b.querySelector("small");
-    if (has && sm && sm.textContent === "新台") { const us = loadM(k).units || []; if (us.length) { sm.textContent = `${us[0]}-${us[us.length - 1]}`; b.dataset.full = b.dataset.full.replace("（新台）", `（${sm.textContent}）`); } }
+    if (has && sm) {
+      const mm = loadM(k);
+      const txt = unitRangeText(mm.activeUnits || mm.units || []);
+      if (txt && sm.textContent !== txt) {
+        sm.textContent = txt;
+        b.dataset.full = b.dataset.full.replace(/（[^（）]*）$/, `（${txt}）`);
+      }
+    }
   });
 }
 function swCat(c) {
@@ -811,7 +827,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22b";
+  const SITE_VERSION = "2026-12-22c";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
