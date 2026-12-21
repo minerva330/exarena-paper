@@ -24,6 +24,12 @@ KISHU = {"bancho": "押忍!番長番付", "juoh": "スマスロ獣王"}
 JST = dt.timezone(dt.timedelta(hours=9))
 WD = "月火水木金土日"
 UA = "Mozilla/5.0 (exarena-paper data updater; +https://minerva330.github.io/exarena-paper/)"
+LOG = []
+
+
+def log(msg):
+    print(msg)
+    LOG.append(msg)
 
 
 def fetch(url):
@@ -31,9 +37,12 @@ def fetch(url):
     for i in range(3):
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read().decode("utf-8", "replace")
+                body = r.read().decode("utf-8", "replace")
+                title = re.search(r"<title>([^<]*)", body)
+                log(f"GET {url[:60]} -> {r.status}, {len(body)} bytes, title={title.group(1)[:40] if title else '-'}")
+                return body
         except Exception as e:  # noqa: BLE001
-            print(f"fetch failed ({i + 1}/3) {url}: {e}", file=sys.stderr)
+            log(f"fetch failed ({i + 1}/3) {url[:60]}: {e}")
             time.sleep(5)
     raise RuntimeError(f"fetch failed: {url}")
 
@@ -91,11 +100,11 @@ def parse_kishu(html, units):
             den = re.match(r"1/(\d+)", c[7])
             rows[c[0]] = (num(c[1]), num(c[4]) or 0, num(c[5]) or 0, int(den.group(1)) if den else None)
     if set(rows) != set(units) or any(v[0] is None for v in rows.values()):
-        print(f"  units mismatch: got {sorted(rows)}", file=sys.stderr)
+        log(f"  units mismatch: got {sorted(rows)}")
         return None
     calc = sum(v[0] for v in rows.values()) / len(rows)
     if avg is not None and abs(calc - avg) > 1:
-        print(f"  average check failed: calc {calc:.1f} vs page {avg}", file=sys.stderr)
+        log(f"  average check failed: calc {calc:.1f} vs page {avg}")
         return None
     return rows
 
@@ -229,7 +238,7 @@ def main():
 
     # 2) みんレポから未取り込みの日を読む
     ids = report_ids(fetch(TAG_URL))
-    print(f"report pages found: {sorted(ids, key=to_date)[-7:]}")
+    log(f"report pages found: {sorted(ids, key=to_date)[-7:]}")
     for key, m in data["machines"].items():
         last = to_date(m["dates"][-1])
         todo = sorted((d for d in ids if last < to_date(d) < t), key=to_date)
@@ -238,12 +247,12 @@ def main():
             url = f"https://min-repo.com/{ids[d]}/?kishu={urllib.parse.quote(KISHU[key])}"
             rows = parse_kishu(fetch(url), m["units"])
             if rows is None:
-                print(f"{key} {d}: skipped (data not ready or check failed)")
+                log(f"{key} {d}: skipped (data not ready or check failed)")
                 break  # 日付の連続性を保つため、この日以降は次回に回す
             for u, (df, bb, rb, den) in rows.items():
                 m["data"][u][d] = {"diff": df, "bonus": f"B{bb}/R{rb}", "synth": f"1/{den}" if den else "-"}
             m["dates"].append(d)
-            print(f"{key} {d}: added {len(rows)} units")
+            log(f"{key} {d}: added {len(rows)} units")
             evaluate(key, m, d)
             added = True
             time.sleep(2)
@@ -268,6 +277,7 @@ def main():
         for d in sorted(hist, key=to_date)[:-60]:
             del hist[d]
 
+    data["updateLog"] = LOG  # 直近の実行内容（サイトの表示には使われない）
     after = json.dumps(data, ensure_ascii=False, sort_keys=True)
     if after != before:
         data["updatedAt"] = dt.datetime.now(JST).isoformat(timespec="seconds")
