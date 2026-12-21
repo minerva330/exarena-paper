@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21k">
+<link rel="stylesheet" href="style.css?v=2026-12-21l">
 </head>
 <body>
 <div class="newspaper">
@@ -37,14 +37,6 @@
     <nav class="jump" id="jumpNav">
       <a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
-    <div class="sched" id="sched">
-      <div class="sched-row"><span class="sched-ic">⏰</span><b>更新スケジュール</b><span class="sched-next" id="schedNext"></span></div>
-      <div class="sched-items">
-        <span><b>毎朝 6:00ごろ</b> 前日の結果・今日の予想・答え合わせ</span>
-        <span><b>毎晩 18:45ごろ／21:45ごろ</b> 今後のイベントと行く判定</span>
-      </div>
-      <div class="sched-note">※ みんレポの掲載が遅い日は、朝の更新が最大9時ごろまでずれます</div>
-    </div>
     <div class="today" id="today" hidden></div>
     <div class="today tmr" id="tomorrow" hidden></div>
     <div class="topics" id="topics" hidden></div>
@@ -369,13 +361,14 @@ function ifGoHtml(text) {
 }
 function ifGoLbl(v) { return v === "見送り" ? "それでも行くなら" : (v === "行く" ? "狙い目候補" : "行くなら"); }
 function renderSched() {
-  const el = document.getElementById("schedNext"); if (!el) return;
+  const el = document.getElementById("schedMini"); if (!el) return;
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
   const mins = now.getHours() * 60 + now.getMinutes();
   const slots = [[6 * 60, "6:00ごろ"], [18 * 60 + 45, "18:45ごろ"], [21 * 60 + 45, "21:45ごろ"]];
   const nx = slots.find(x => mins < x[0]);
-  el.textContent = "次の更新：" + (nx ? "今日 " + nx[1] : "明日 6:00ごろ");
+  el.innerHTML = `<div class="sm-next">⏰ 次の更新：<b>${nx ? "今日 " + nx[1] : "明日 6:00ごろ"}</b></div><div class="sm-rule">毎朝6:00ごろ（結果・予想）／毎晩18:45・21:45ごろ（イベント判定）</div>`;
 }
+setInterval(renderSched, 60000);
 function renderTomorrow() {
   const box = document.getElementById("tomorrow");
   if (!box) return;
@@ -693,7 +686,7 @@ render();
       left.appendChild(label);
 
       const right = document.createElement('div');
-      right.style.cssText = 'display:flex;align-items:center;gap:8px;';
+      right.style.cssText = 'display:flex;align-items:center;gap:10px;flex:1 1 auto;';
       const btn = document.createElement('button');
       btn.id = 'remoteSyncBtn';
       btn.type = 'button';
@@ -701,6 +694,10 @@ render();
       btn.style.cssText = 'padding:6px 12px;border-radius:6px;border:1px solid #d4af37;background:#26211b;color:#fff;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap;';
       btn.addEventListener('click', () => { if(window.exarenaCheckSite) window.exarenaCheckSite(); syncRemote(true); });
       right.appendChild(btn);
+      const sched = document.createElement('div');
+      sched.id = 'schedMini';
+      sched.className = 'sched-mini';
+      right.appendChild(sched);
 
       bar.appendChild(left);
       bar.appendChild(right);
@@ -758,7 +755,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21k";
+  const SITE_VERSION = "2026-12-21l";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
@@ -785,6 +782,7 @@ render();
 
   function boot(){
     ensureTopSyncBar();
+    if (typeof renderSched === 'function') renderSched();
     updateLabel(SEED.updatedAt, '待機中');
     syncRemote(false);
     if(window.exarenaCheckSite) window.exarenaCheckSite();
