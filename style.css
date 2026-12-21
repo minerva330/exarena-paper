@@ -267,3 +267,10 @@
 .rv-na { font-size: 11px; color: #cbd5e1; }
 .rv-sum { margin-top: 6px; font-size: 12px; font-weight: 800; color: #e5e7eb; }
 .rv-sum b { color: #fef08a; font-size: 14px; }
+.rv-best { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(254,240,138,0.12); border: 1px solid rgba(254,240,138,0.5); font-weight: 900; font-size: 13.5px; }
+.rv-best .pos { color: #86efac; }
+.rv-sub { font-size: 11.5px; font-weight: 700; color: #d1d5db; margin-top: 3px; }
+.rv-why { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,0.25); }
+.rv-why-t { font-weight: 900; font-size: 13px; color: #fca5a5; }
+.rv-why-x { font-size: 12.5px; font-weight: 700; margin-top: 4px; line-height: 1.5; }
+.rv-dim { color: #9ca3af; font-weight: 700; }
