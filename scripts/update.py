@@ -171,6 +171,12 @@ def main():
     fc_file = json.loads(FORECAST.read_text(encoding="utf-8")) if FORECAST.exists() else {}
     t = today()
 
+    # 0) 新しい機種（forecast.json の newMachines）を追加
+    for key, mach in (fc_file.get("newMachines") or {}).items():
+        if key not in data["machines"]:
+            data["machines"][key] = mach
+            log(f"{key}: new machine added ({len(mach.get('dates', []))} days)")
+
     # 1) forecast.json のイベント名を反映
     for m in data["machines"].values():
         for d, ev in (fc_file.get("events") or {}).items():
