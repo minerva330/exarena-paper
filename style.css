@@ -250,3 +250,6 @@
 .mach-sec { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; padding: 6px 12px; background: linear-gradient(90deg, #db2777, #f97316); color: #fff; border-radius: 10px; font-weight: 900; font-size: 15px; scroll-margin-top: 110px; }
 .mach-sec-ic { font-size: 12px; }
 .mach-sec-sub { font-size: 12px; opacity: .9; }
+.stop-line.spec4 { margin-top: 6px; background: rgba(254,240,138,0.15); border: 1px dashed #fef08a; }
+.stop-line.spec4 b { color: #fff; font-size: 1.05em; }
+.spec4-note { display: block; font-size: 11px; font-weight: 700; opacity: .85; margin-top: 2px; }
