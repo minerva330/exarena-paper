@@ -23,7 +23,7 @@ TAG_URL = "https://min-repo.com/tag/%e3%82%a8%e3%82%af%e3%82%b9%e3%83%bb%e3%82%a
 KISHU = {"bancho": "押忍!番長番付", "juoh": "スマスロ獣王"}
 JST = dt.timezone(dt.timedelta(hours=9))
 WD = "月火水木金土日"
-UA = "Mozilla/5.0 (exarena-paper data updater; +https://minerva330.github.io/exarena-paper/)"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 LOG = []
 
 
@@ -67,7 +67,7 @@ def label(d):
 
 
 def num(s):
-    s = s.strip().replace(",", "").replace("+", "")
+    s = s.strip().replace(",", "").replace("+", "").replace("\u2212", "-").replace("&#8722;", "-").replace("&minus;", "-")
     return int(s) if re.fullmatch(r"-?\d+", s) else None
 
 
@@ -101,6 +101,8 @@ def parse_kishu(html, units):
             rows[c[0]] = (num(c[1]), num(c[4]) or 0, num(c[5]) or 0, int(den.group(1)) if den else None)
     if set(rows) != set(units) or any(v[0] is None for v in rows.values()):
         log(f"  units mismatch: got {sorted(rows)}")
+        for r in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[:3]:
+            log("  row: " + repr(r[:300]))
         return None
     calc = sum(v[0] for v in rows.values()) / len(rows)
     if avg is not None and abs(calc - avg) > 1:
