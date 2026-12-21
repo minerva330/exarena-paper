@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22b">
+<link rel="stylesheet" href="style.css?v=2026-12-22d">
 </head>
 <body>
 <div class="newspaper">
@@ -502,6 +502,37 @@ const SPEC4 = {
   tensei2:     { what: "AT初当り", v: "1/298.7", note: "1/300前後が目安" },
   basilisk4:   { what: "AT（バジリスクタイム）初当り", v: "1/264.6", note: "設定5は1/274.1。新台のため数値は今後変わる可能性あり" },
 };
+// 前日の予想の振り返り：最新データ日の予想（forecastHistory）と実際の差枚を並べる
+function reviewHtml(st) {
+  const ds = sortD(st.dates || []);
+  const d = ds[ds.length - 1];
+  const fc = (st.forecastHistory || {})[d];
+  if (!d || !fc || !(fc.marks || []).length) return "";
+  const isPachi = MACHINE_CAT[cur] === "pachi";
+  const unitWord = isPachi ? "玉" : "枚";
+  const val = u => { const c = st.data?.[u]?.[d]; const v = typeof c === "object" ? c?.diff : c; return typeof v === "number" ? v : null; };
+  let hit = 0, tot = 0;
+  const rows = fc.marks.map(x => {
+    const us = String(x.unit).split(/[・,、\s]+/).filter(Boolean);
+    const cells = us.map(u => {
+      const v = val(u);
+      if (v === null) return `<span class="rv-u">${u} <span class="rv-na">データなし</span></span>`;
+      const good = x.mark === "×" ? v <= 0 : v > 0;  // ×は「マイナスなら当たり」
+      tot++; if (good) hit++;
+      return `<span class="rv-u unit-link" onclick="swGo(cur, ['${u}'])">${u} <b class="${v > 0 ? "pos" : "neg"}">${fmt(v)}</b><span class="${good ? "rv-ok" : "rv-ng"}">${good ? "○" : "✕"}</span></span>`;
+    }).join("");
+    return `<div class="rv-row"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span>${cells}</div>`;
+  }).join("");
+  const all = (st.units || []).map(val).filter(v => v !== null);
+  const avg = all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : 0;
+  const best = (st.units || []).map(u => [u, val(u)]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1])[0];
+  const auto = fc.auto ? "（自動選定の予想）" : "";
+  return `<div class="review">
+    <div class="rv-title">📝 前日${d}の予想の振り返り${auto}</div>
+    ${rows}
+    <div class="rv-sum">的中 <b>${hit}/${tot}</b>（◎〜△はプラス、×はマイナスで的中） ／ 全台平均 ${fmt(avg)}${unitWord}${best ? ` ／ 最高 ${best[0]}番台 ${fmt(best[1])}${unitWord}` : ""}</div>
+  </div>`;
+}
 function spec4Html(key) {
   const x = SPEC4[key];
   if (!x) return "";
@@ -561,9 +592,10 @@ function render() {
   document.getElementById("forecastBox").innerHTML = `
     <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
     <div class="forecast-lead">${nf.lead || ""}</div>
-    <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span>${x.unit}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
+    <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span class="mk-units">${String(x.unit).split(/[・,、\s]+/).filter(Boolean).map(u => `<span class="unit-link" onclick="swGo(cur, ['${u}'])">${u}</span>`).join("・")}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
     <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>
-    ${spec4Html(cur)}`;
+    ${spec4Html(cur)}
+    ${reviewHtml(st)}`;
   applyFold("forecast");
 
   let grand = 0, cells = 0;
@@ -827,7 +859,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22c";
+  const SITE_VERSION = "2026-12-22d";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
