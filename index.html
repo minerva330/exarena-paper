@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22a">
+<link rel="stylesheet" href="style.css?v=2026-12-22b">
 </head>
 <body>
 <div class="newspaper">
@@ -685,7 +685,7 @@ function render() {
       const bigWin = MACHINE_CAT[cur] === "slot" && typeof v === "number" && v >= 10000;
       return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ` style="${heat(v)}"`}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
     }).join("");
-    return `<tr data-u="${u}"${HL.m === cur && HL.units.includes(String(u)) ? ' class="hl"' : ""}><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
+    return `<tr data-u="${u}"${HL.m === cur && HL.units.includes(String(u)) ? ' class="hl"' : ""}><td>${u}${st.activeUnits && !st.activeUnits.includes(String(u)) ? '<span class="gone-tag">撤去?</span>' : ""}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
   const tw = document.querySelector("#matWrap .table-wrap");
   const twKey = cur + ":" + ds.length + ":" + (REMOTE_PAYLOAD ? 1 : 0);
@@ -811,7 +811,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22a";
+  const SITE_VERSION = "2026-12-22b";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
