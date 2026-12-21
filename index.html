@@ -83,6 +83,37 @@
   .forecast-top .forecast-event { order: 3; flex-basis: 100%; }
   .topics-head .topics-sub { order: 3; flex-basis: 100%; }
   .topics-head { align-items: center; }
+  /* 今日の結論 */
+  .today { background: #120926; color: #fff; border: 3px solid #fef08a; border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+  .today-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .today-badge { background: linear-gradient(90deg, #db2777, #f97316); color: #fff; font-weight: 900; font-size: 13px; padding: 4px 12px; border-radius: 999px; }
+  .today .fold-btn { background: #fef08a; color: #831843; }
+  .today.folded > :not(.today-head) { display: none !important; }
+  .today-ev { order: 3; flex-basis: 100%; font-size: 13px; font-weight: 900; color: #fef08a; margin-top: 2px; }
+  .today-sec { margin-top: 8px; }
+  .today-lbl { display: inline-block; font-size: 11px; font-weight: 900; color: #120926; background: #fef08a; border-radius: 5px; padding: 1px 7px; margin-bottom: 4px; }
+  .today-picks { display: flex; flex-wrap: wrap; gap: 5px; }
+  .tpick { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.3); border-radius: 10px; padding: 4px 9px; font-size: 12.5px; font-weight: 900; cursor: pointer; }
+  .tpick .mk { color: #fef08a; margin-left: 4px; }
+  .tpick .mk2 { color: #f9a8d4; margin-left: 6px; }
+  .today-next { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 800; }
+  .today-why { flex-basis: 100%; font-size: 11.5px; color: #cbd5e1; font-weight: 700; }
+  .ans { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ans-item { font-size: 12px; font-weight: 900; border-radius: 8px; padding: 3px 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); }
+  .ans-item.hit { border-color: #4ade80; } .ans-item.miss { border-color: #f87171; }
+  .ans-item .ok { color: #4ade80; } .ans-item .ng { color: #f87171; }
+  .ans-sum { font-size: 11.5px; color: #cbd5e1; font-weight: 800; margin-top: 4px; }
+  /* 機種タブを横1列スクロール */
+  .tab-area { width: 100%; }
+  .tabs { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; padding-bottom: 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; white-space: nowrap; }
+  /* KPIを2列 */
+  .kpis { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important; }
+  /* マトリクス ヒートマップ・B/R非表示 */
+  .hide-sub .cell-sub { display: none; }
+  .sec-hd .btn { white-space: nowrap; }
+  @media (max-width: 600px) { .sec-hd .sec-tag { display: none; } .sec-hd h2 { font-size: 16px; } }
   .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: rgba(30,16,53,0.92); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; scrollbar-width: none; }
   .jump::-webkit-scrollbar { display: none; }
   .jump a { color: #fef08a; font-size: 12px; font-weight: 900; text-decoration: none; padding: 3px 10px; border: 1px solid rgba(254,240,138,0.4); border-radius: 999px; }
@@ -219,8 +250,9 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="#today">今日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
+    <div class="today" id="today" hidden></div>
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
@@ -265,6 +297,7 @@
       <button class="btn primary" onclick="expJSON()">JSON書出</button>
       <button class="btn" onclick="expCSV()">CSV書出</button>
       <button class="btn" onclick="syncLatest()">最新データに同期</button>
+      <button class="btn" id="subToggleBtn" onclick="toggleSub()">B/R・合成を表示</button>
       <span id="status" class="pos" style="font-size:12px;"></span>
     </div>
     <div class="table-wrap">
@@ -493,13 +526,81 @@ function renderTopics() {
   box.hidden = false;
 }
 
-const FOLD_IDS = { topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
+const FOLD_IDS = { today: "today", topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
 function foldLabel(c) { return c ? `開く<span class="chev">▲</span>` : `閉じる<span class="chev">▲</span>`; }
 function foldBtn(k) { const c = uiGet("fold_" + k, false); return `<button class="fold-btn" id="foldBtn-${k}" onclick="event.stopPropagation();toggleFold('${k}')">${foldLabel(c)}</button>`; }
 function applyFold(k) { const el = document.getElementById(FOLD_IDS[k]); if (el) el.classList.toggle("folded", uiGet("fold_" + k, false)); }
 function toggleFold(k) {
   const c = !uiGet("fold_" + k, false); uiSet("fold_" + k, c); applyFold(k);
   const b = document.getElementById("foldBtn-" + k); if (b) b.innerHTML = foldLabel(c);
+}
+let subOpen = uiGet("sub", false);
+function applySub() {
+  const w = document.querySelector("#matWrap .table-wrap"); if (w) w.classList.toggle("hide-sub", !subOpen);
+  const b = document.getElementById("subToggleBtn"); if (b) b.textContent = subOpen ? "B/R・合成を隠す" : "B/R・合成を表示";
+}
+function toggleSub() { subOpen = !subOpen; uiSet("sub", subOpen); applySub(); }
+function heat(v) {
+  if (typeof v !== "number" || v === 0) return "";
+  const a = Math.min(Math.abs(v) / 6000, 1) * 0.32 + 0.04;
+  return v > 0 ? `background: rgba(22,163,74,${a.toFixed(2)});` : `background: rgba(220,38,38,${a.toFixed(2)});`;
+}
+function shortName(n) { return String(n || "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
+function renderToday() {
+  const box = document.getElementById("today");
+  if (!box) return;
+  const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const keys = Object.keys(MACHINE_CAT);
+  const ms = keys.map(k => ({ k, m: loadM(k) })).filter(x => x.m && (x.m.dates || []).length);
+  // 今日の予想（各機種の nextForecast）
+  const nfs = ms.map(x => ({ k: x.k, name: shortName(x.m.name), nf: x.m.nextForecast || {} })).filter(x => x.nf.targetDate && (x.nf.marks || []).length);
+  if (!nfs.length) { box.hidden = true; return; }
+  const tgt = nfs[0].nf.targetDate;
+  const tgtMD = (tgt.match(/\d+\/\d+/) || [""])[0];
+  const ev = nfs.find(x => x.nf.event)?.nf.event || "";
+  const verdicts = REMOTE_PAYLOAD?.upcomingVerdict || {};
+  const upEv = REMOTE_PAYLOAD?.upcomingEvents || {};
+  const vIcon = v => ({ "行く": "🔥行く", "様子見": "🤔様子見", "見送り": "💤見送り" }[v] || v);
+  const vCls = v => ({ "行く": "vd-go", "様子見": "vd-maybe", "見送り": "vd-skip" }[v] || "vd-maybe");
+  const todayV = verdicts[tgtMD];
+  const picks = nfs.filter(x => x.nf.targetDate === tgt).map(x => {
+    const g = mk => (x.nf.marks.find(r => r.mark === mk) || {}).unit;
+    const a = g("◎"), b = g("○");
+    if (!a && !b) return "";
+    return `<span class="tpick" onclick="swGo('${x.k}')">${x.name}${a ? `<span class="mk">◎${a}</span>` : ""}${b ? `<span class="mk2">○${b}</span>` : ""}</span>`;
+  }).join("");
+  // 明日
+  let nextHtml = "";
+  if (tgtMD) {
+    const [m, d] = tgtMD.split("/").map(Number);
+    const dt = new Date(2026, m - 1, d + 1);
+    const nmd = `${dt.getMonth() + 1}/${dt.getDate()}`;
+    const nv = verdicts[nmd];
+    if (nv || upEv[nmd]) nextHtml = `<div class="today-sec"><span class="today-lbl">明日 ${nmd}</span><div class="today-next">${nv ? `<span class="vd ${vCls(nv.v)}">${vIcon(nv.v)}</span>` : ""}<span>${esc(upEv[nmd] || "")}</span>${nv?.why ? `<span class="today-why">${esc(nv.why)}</span>` : ""}</div></div>`;
+  }
+  // 前日の答え合わせ（最新データ日の予想と結果）
+  let lastD = null;
+  ms.forEach(x => { const d = sortD(x.m.dates).slice(-1)[0]; if (!lastD || sortD([lastD, d])[1] === d) lastD = d; });
+  let ansHtml = "", hit = 0, tot = 0;
+  const items = [];
+  ms.forEach(x => {
+    const fh = (x.m.forecastHistory || {})[lastD];
+    if (!fh || !(fh.marks || []).length) return;
+    fh.marks.filter(r => ["◎", "○", "▲"].includes(r.mark)).forEach(r => {
+      String(r.unit).split(/[・,、\s]+/).filter(Boolean).forEach(u => {
+        const c = x.m.data?.[u]?.[lastD]; const v = typeof c === "object" ? c?.diff : c;
+        if (typeof v !== "number") return;
+        tot++; const ok = v > 0; if (ok) hit++;
+        items.push(`<span class="ans-item ${ok ? "hit" : "miss"}">${shortName(x.m.name)} ${r.mark}${u} <span class="${ok ? "ok" : "ng"}">${fmt(v)}</span></span>`);
+      });
+    });
+  });
+  if (items.length) ansHtml = `<div class="today-sec"><span class="today-lbl">${lastD} 予想の答え合わせ</span><div class="ans">${items.join("")}</div><div class="ans-sum">◎○▲のうち ${hit}/${tot} 台がプラス</div></div>`;
+  box.innerHTML = `<div class="today-head fold-hd" onclick="toggleFold('today')"><span class="today-badge">今日 ${esc(tgt)} の結論</span>${todayV ? `<span class="vd ${vCls(todayV.v)}">${vIcon(todayV.v)}</span>` : ""}${foldBtn("today")}<span class="today-ev">${esc(ev)}</span></div>
+    ${picks ? `<div class="today-sec"><span class="today-lbl">狙い目（タップで差枚表へ）</span><div class="today-picks">${picks}</div></div>` : ""}
+    ${nextHtml}${ansHtml}`;
+  applyFold("today");
+  box.hidden = false;
 }
 let upMore = false;
 function renderUpcoming() {
@@ -542,8 +643,9 @@ function render() {
   document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   renderUpcoming();
   renderTopics();
+  renderToday();
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
-  if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); }
+  if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
     <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
@@ -685,10 +787,13 @@ function render() {
       const mk = badges[d]?.marks?.[u];
       const mkHtml = mk ? `<span class="cell-mark">${mk}</span>` : "";
       const bigWin = MACHINE_CAT[cur] === "slot" && typeof v === "number" && v >= 10000;
-      return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ""}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
+      return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ` style="${heat(v)}"`}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
     }).join("");
     return `<tr><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
+  const tw = document.querySelector("#matWrap .table-wrap");
+  const twKey = cur + ":" + ds.length + ":" + (REMOTE_PAYLOAD ? 1 : 0);
+  if (tw && tw.dataset.m !== twKey) { tw.dataset.m = twKey; requestAnimationFrame(() => { tw.scrollLeft = tw.scrollWidth; setTimeout(() => { tw.scrollLeft = tw.scrollWidth; }, 300); }); }
 }
 
 function expJSON() { const st = loadM(cur); const b = new Blob([JSON.stringify(st, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.json`; a.click(); }
@@ -793,7 +898,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21e";
+  const SITE_VERSION = "2026-12-21f";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
