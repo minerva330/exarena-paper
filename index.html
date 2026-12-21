@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22e">
+<link rel="stylesheet" href="style.css?v=2026-12-22g">
 </head>
 <body>
 <div class="newspaper">
@@ -18,7 +18,7 @@
       <div class="logo">勝馬！エクス・アリーナ<span>POP号外 v26</span></div>
       <div class="meta" id="metaLine"></div>
     </div>
-    <div class="tab-area">
+    <div class="tab-area" id="tabArea">
       <div class="cat-tabs">
         <button class="cat-tab active" id="cat-slot" onclick="swCat('slot')">スロット</button>
         <button class="cat-tab" id="cat-pachi" onclick="swCat('pachi')">パチンコ</button>
@@ -45,11 +45,12 @@
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
+    <div class="mach-float" id="machFloat" onclick="document.getElementById('tabArea').scrollIntoView({behavior:'smooth',block:'start'})"></div>
     <div class="mach-sec" id="machSec"><span class="mach-sec-ic">▼</span><span id="machSecName"></span><span class="mach-sec-sub">の予想とデータ</span></div>
     <div class="forecast-box" id="forecastBox"></div>
     <div class="kpis" id="kpis"></div>
     <div class="sec-hd" id="secEv">
-      <h2>イベント別 予想＆実績</h2>
+      <h2>イベント別 予想＆実績<span class="mtag" data-mtag></span></h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="toggleEvBtn" onclick="toggleEv()">イベント別をたたむ</button>
         <span class="sec-tag">自動集計</span>
@@ -67,7 +68,7 @@
     <div class="ev-rank-groups" id="evSummary"></div>
 
     <div class="sec-hd" id="secPred">
-      <h2>過去の予想＆結果（印別勝率・信頼度）</h2>
+      <h2>過去の予想＆結果（印別勝率・信頼度）<span class="mtag" data-mtag></span></h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="togglePredBtn" onclick="togglePred()">予想履歴を開く</button>
         <span class="sec-tag">ボタンで開閉</span>
@@ -225,6 +226,22 @@ function unitRangeText(units) {
   if (st !== null) out.push(st === pv ? `${st}` : `${st}-${pv}`);
   return out.join("・");
 }
+function curShort() {
+  const b = document.querySelector("#tab-" + cur + " b");
+  return b ? b.textContent : "";
+}
+function curFull() {
+  const t = document.getElementById("tab-" + cur);
+  return t ? t.dataset.full.replace(/（[^（）]*）$/, "") : "";
+}
+// スクロールしても今どの機種を見ているか分かる、画面下の機種名チップ
+function updMachFloat() {
+  const f = document.getElementById("machFloat"), ms = document.getElementById("machSec");
+  if (!f || !ms) return;
+  const r = ms.getBoundingClientRect();
+  f.classList.toggle("show", r.top < 40 && document.documentElement.scrollHeight - window.scrollY - window.innerHeight > 60);
+}
+window.addEventListener("scroll", updMachFloat, { passive: true });
 function showCat(c) {
   ["slot", "pachi"].forEach(k => { const b = document.getElementById("cat-" + k); if (b) b.classList.toggle("active", k === c); });
   document.querySelectorAll(".tabs .tab[data-cat]").forEach(b => {
@@ -562,7 +579,7 @@ function reviewHtml(st) {
       ${!rv.miss && misses.length ? `<div class="rv-why-x rv-dim">詳しい要因は翌朝の更新で書き込まれます</div>` : ""}</div>`;
   }
   return `<div class="review">
-    <div class="rv-title">📝 前日${d}の予想の振り返り${auto}</div>
+    <div class="rv-title">📝 前日${d}の予想の振り返り${auto}<span class="mtag mtag-dk">${curShort()}</span></div>
     ${rows}
     <div class="rv-sum">的中 <b>${hit}/${tot}</b>（◎〜△はプラス、×はマイナスで的中） ／ 全台平均 ${fmt(avg)}${unitWord}</div>
     ${bestHtml}${whyHtml}
@@ -621,11 +638,13 @@ function render() {
   showCat(MACHINE_CAT[cur]);
   { const mn = document.getElementById("machSecName"); if (mn) mn.textContent = document.getElementById("tab-" + cur)?.dataset.full || st.name || ""; }
   renderFloor();
+  document.querySelectorAll("[data-mtag]").forEach(e => e.textContent = curShort());
+  { const f = document.getElementById("machFloat"); if (f) f.innerHTML = `<span class="mf-ic">🎰</span><b>${curFull()}</b><span class="mf-sw">機種を切替 ▲</span>`; updMachFloat(); }
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.dataset.full || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
-  document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
+  document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span class="mtag">${curShort()}</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
-    <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
+    <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="mtag mtag-dk">${curShort()}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
     <div class="forecast-lead">${nf.lead || ""}</div>
     <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span class="mk-units">${String(x.unit).split(/[・,、\s]+/).filter(Boolean).map(u => `<span class="unit-link" onclick="swGo(cur, ['${u}'])">${u}</span>`).join("・")}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
     <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>
@@ -894,7 +913,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22f";
+  const SITE_VERSION = "2026-12-22g";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
