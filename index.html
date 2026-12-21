@@ -76,6 +76,11 @@
   .cell-mark { display: inline-block; margin-left: 2px; padding: 0 3px; border-radius: 999px; font-size: 8.5px; font-weight: 900; background: #fef08a; color: #831843; border: 1px solid #db2777; }
   .cell-diff { display: block; font-weight: 900; font-size: 12.5px; }
   .cell-sub { display: block; font-size: 9.5px; color: #1e1b4b; font-weight: 800; line-height: 1.25; margin-top: 1px; }
+  .rainbow { background: linear-gradient(90deg, #ff1744, #ff9100, #ffd600, #00c853, #00b0ff, #651fff, #d500f9, #ff1744); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font-weight: 900; filter: drop-shadow(0 0 0.6px rgba(0,0,0,0.55)); animation: rainbowShift 2.5s linear infinite; }
+  td.big-win { background: linear-gradient(135deg, rgba(255,214,0,0.18), rgba(213,0,249,0.14)); box-shadow: inset 0 0 0 2px rgba(255,145,0,0.55); }
+  td.big-win .cell-diff { font-size: 14.5px; letter-spacing: .02em; }
+  @keyframes rainbowShift { to { background-position: 200% center; } }
+  @media (prefers-reduced-motion: reduce) { .rainbow { animation: none; } }
   tr.tot td { background: #fef08a; font-weight: 900; color: #4a044e; font-size: 12.5px; border-top: 2.5px solid #701a75; }
   .conf-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 7px; margin-bottom: 12px; }
   .conf-card { background: #fff; border: 2px solid #9333ea; border-radius: 11px; padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; }
@@ -516,7 +521,8 @@ function render() {
       const sy = typeof cell === "object" ? cell?.synth : "未掲載";
       const mk = badges[d]?.marks?.[u];
       const mkHtml = mk ? `<span class="cell-mark">${mk}</span>` : "";
-      return `<td><span class="cell-diff ${cls(v)}">${fmt(v)}${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
+      const bigWin = MACHINE_CAT[cur] === "slot" && typeof v === "number" && v >= 10000;
+      return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ""}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
     }).join("");
     return `<tr><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
