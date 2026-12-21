@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-21T14:26:09+09:00",
+  "updatedAt": "2026-12-21T14:28:13+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -1541,7 +1541,10 @@
         "12/14",
         "12/15",
         "12/16",
-        "12/17"
+        "12/17",
+        "12/18",
+        "12/19",
+        "12/20"
       ],
       "events": {
         "11/1": "なな色調査隊",
@@ -1864,6 +1867,17 @@
             "875": "○",
             "876": "×"
           }
+        },
+        "12/18": {
+          "verdict": "MIX",
+          "text": "1/6プラス",
+          "marks": {
+            "876": "◎",
+            "875": "○",
+            "871": "▲",
+            "872": "△",
+            "873": "×"
+          }
         }
       },
       "data": {
@@ -2102,6 +2116,21 @@
             "diff": 2391,
             "bonus": "B68/R11",
             "synth": "1/92"
+          },
+          "12/18": {
+            "diff": -2739,
+            "bonus": "B19/R2",
+            "synth": "1/185"
+          },
+          "12/19": {
+            "diff": -1861,
+            "bonus": "B23/R1",
+            "synth": "1/169"
+          },
+          "12/20": {
+            "diff": 6174,
+            "bonus": "B110/R14",
+            "synth": "1/73"
           }
         },
         "872": {
@@ -2339,6 +2368,21 @@
             "diff": -365,
             "bonus": "B58/R3",
             "synth": "1/130"
+          },
+          "12/18": {
+            "diff": 2226,
+            "bonus": "B47/R10",
+            "synth": "1/73"
+          },
+          "12/19": {
+            "diff": -365,
+            "bonus": "B27/R6",
+            "synth": "1/115"
+          },
+          "12/20": {
+            "diff": -6109,
+            "bonus": "B24/R1",
+            "synth": "1/263"
           }
         },
         "873": {
@@ -2576,6 +2620,21 @@
             "diff": -800,
             "bonus": "B10/R0",
             "synth": "1/185"
+          },
+          "12/18": {
+            "diff": -1159,
+            "bonus": "B3/R0",
+            "synth": "1/398"
+          },
+          "12/19": {
+            "diff": -1757,
+            "bonus": "B22/R1",
+            "synth": "1/168"
+          },
+          "12/20": {
+            "diff": -2574,
+            "bonus": "B38/R3",
+            "synth": "1/150"
           }
         },
         "874": {
@@ -2813,6 +2872,21 @@
             "diff": 635,
             "bonus": "B63/R7",
             "synth": "1/104"
+          },
+          "12/18": {
+            "diff": -1130,
+            "bonus": "B23/R3",
+            "synth": "1/143"
+          },
+          "12/19": {
+            "diff": -3096,
+            "bonus": "B16/R1",
+            "synth": "1/222"
+          },
+          "12/20": {
+            "diff": 1333,
+            "bonus": "B68/R8",
+            "synth": "1/106"
           }
         },
         "875": {
@@ -3050,6 +3124,21 @@
             "diff": 3449,
             "bonus": "B85/R15",
             "synth": "1/81"
+          },
+          "12/18": {
+            "diff": -2548,
+            "bonus": "B19/R1",
+            "synth": "1/200"
+          },
+          "12/19": {
+            "diff": -3061,
+            "bonus": "B40/R9",
+            "synth": "1/133"
+          },
+          "12/20": {
+            "diff": -1113,
+            "bonus": "B38/R6",
+            "synth": "1/126"
           }
         },
         "876": {
@@ -3287,11 +3376,26 @@
             "diff": 7435,
             "bonus": "B81/R7",
             "synth": "1/82"
+          },
+          "12/18": {
+            "diff": -3212,
+            "bonus": "B11/R0",
+            "synth": "1/303"
+          },
+          "12/19": {
+            "diff": -1983,
+            "bonus": "B8/R0",
+            "synth": "1/280"
+          },
+          "12/20": {
+            "diff": -2539,
+            "bonus": "B44/R4",
+            "synth": "1/137"
           }
         }
       },
-      "banner": "11/18-12/1＆12/2-12/10画像確定反映済み / 12/17平均 +2,124枚",
-      "prevRecap": "前日12/17結果：◎872 -365(B58/R3, 1/130) × / ○871 +2,391(B68/R11, 1/92) ◎ / ▲875 +3,449(B85/R15, 1/81) ◎ / ×回避876 +7,435(B81/R7, 1/82) 逆行",
+      "banner": "自動更新 / 12/20平均 -805枚",
+      "prevRecap": "前日12/20結果：871 +6,174(B110/R14, 1/73) / 874 +1,333(B68/R8, 1/106) / 875 -1,113(B38/R6, 1/126) / 876 -2,539(B44/R4, 1/137) / 873 -2,574(B38/R3, 1/150) / 872 -6,109(B24/R1, 1/263)",
       "nextForecast": {
         "targetDate": "12/21（月）",
         "event": "でちゃう編集部来店（みくもみか）×でちゃう!取材（CUBE）",
@@ -3451,6 +3555,15 @@
           "stats": "平均 -1,247枚",
           "verdict": "MIX",
           "label": "3/6プラス"
+        },
+        {
+          "date": "12/18",
+          "event": "一刀両断（パチ&スロ必勝本 取材企画）",
+          "picks": "◎876 ○875 ▲871 △872 ×873",
+          "result": "平均 -1,427枚",
+          "stats": "平均 -1,427枚",
+          "verdict": "MIX",
+          "label": "1/6プラス（印1/4的中）"
         }
       ],
       "forecastHistory": {
@@ -3524,13 +3637,8 @@
     }
   },
   "updateLog": [
-    "GET https://min-repo.com/tag/%e3%82%a8%e3%82%af%e3%82%b9%e3%83%b -> 200, 165419 bytes, title=エクスアリーナ東京 データ一覧 | スロット差枚データ詳細 &#8211; みん",
-    "report pages found: ['12/14', '12/15', '12/16', '12/17', '12/18', '12/19', '12/20']",
-    "GET https://min-repo.com/3536485/?kishu=%E3%82%B9%E3%83%9E%E3%82 -> 200, 109271 bytes, title=12/18(金) エクスアリーナ東京 | スロット差枚データ詳細 &#8211;",
-    "  units mismatch: got ['871', '872', '873', '874', '875', '876']",
-    "  row: '<th>台番</th><th class=\"samai_cell\">差枚</th><th>G数</th><th class=\"samai_cell _deritsu\">出率</th><th class=\"bonus_cell\">BB</th><th class=\"bonus_cell\">RB</th><th class=\"art_cell\">ART</th><th class=\"bonus_cell _gousei\">合成</th><th class=\"bonus_cell\">BB率</th><th class=\"bonus_cell\">RB率</th>'",
-    "  row: '<td><a href=\"https://min-repo.com/3536485/?num=871\">871</a></td><td class=\"samai_cell\">-</td><td>3,877</td><td class=\"samai_cell _deritsu\">-</td><td class=\"bonus_cell\">19</td><td class=\"bonus_cell\">2</td><td class=\"art_cell\">0</td><td class=\"bonus_cell _gousei\">1/185</td><td class=\"bonus_cell\">1/204'",
-    "  row: '<td><a href=\"https://min-repo.com/3536485/?num=872\">872</a></td><td class=\"samai_cell\">2,226</td><td>4,165</td><td class=\"samai_cell _deritsu\">117.8%</td><td class=\"bonus_cell\">47</td><td class=\"bonus_cell\">10</td><td class=\"art_cell\">0</td><td class=\"bonus_cell _gousei\">1/73</td><td class=\"bonus_ce'",
-    "juoh 12/18: skipped (data not ready or check failed)"
+    "juoh 12/18: added 6 units",
+    "juoh 12/19: added 6 units",
+    "juoh 12/20: added 6 units"
   ]
 }
