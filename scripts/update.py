@@ -32,7 +32,11 @@ def today():
 def to_date(md, ref=None):
     ref = ref or today()
     m, d = map(int, md.split("/"))
-    y = ref.year - (1 if m > ref.month + 1 else 0)
+    y = ref.year
+    if m > ref.month + 6:
+        y -= 1
+    elif m < ref.month - 6:
+        y += 1
     return dt.date(y, m, d)
 
 
@@ -186,6 +190,13 @@ def main():
         nf = m.get("nextForecast")
         if nf and nf.get("targetDate"):
             m.setdefault("forecastHistory", {}).setdefault(nf["targetDate"].split("（")[0], nf)
+
+    # 1b) 今後のイベント（明日以降）。届いたら差し替え、過ぎた日は消す
+    up = fc_file.get("upcoming")
+    if isinstance(up, dict) and up:
+        data["upcomingEvents"] = {d: e for d, e in up.items() if e}
+    if data.get("upcomingEvents"):
+        data["upcomingEvents"] = {d: e for d, e in sorted(data["upcomingEvents"].items(), key=lambda x: to_date(x[0])) if to_date(d) > t}
 
     # 2) forecast.json の newData を取り込む（日付順・未取り込みの日だけ）
     new = fc_file.get("newData") or {}
