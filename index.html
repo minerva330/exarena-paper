@@ -35,8 +35,8 @@
   .vd-go { background: #ef4444; color: #fff; box-shadow: 0 0 0 1px #fecaca; }
   .vd-maybe { background: #f59e0b; color: #1e1035; }
   .vd-skip { background: #64748b; color: #fff; }
-  .up-chip[data-why] { cursor: pointer; }
-  .up-why { flex-basis: 100%; font-size: 12px; color: #fde68a; font-weight: 800; padding: 2px 4px 0; }
+  .up-chip { flex-wrap: wrap; }
+  .up-chip .why { flex-basis: 100%; font-size: 11.5px; color: #fde68a; font-weight: 700; line-height: 1.45; padding-top: 3px; border-top: 1px dashed rgba(254,240,138,0.35); margin-top: 3px; }
   .up-src { margin-left: auto; font-size: 10.5px; color: #cbd5e1; }
   .up-src a { color: #fef08a; }
   .recap-ticker { background: linear-gradient(90deg, #fdf2f8 0%, #fef9c3 50%, #ecfeff 100%); border: 2px dashed var(--pink); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 900; color: #4a044e; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -407,10 +407,10 @@ function renderUpcoming() {
     const vc = v ? ({ "行く": "vd-go", "様子見": "vd-maybe", "見送り": "vd-skip" }[v.v] || "vd-maybe") : "";
     const vIcon = v ? ({ "行く": "🔥行く", "様子見": "🤔様子見", "見送り": "💤見送り" }[v.v] || v.v) : "";
     const vHtml = v ? `<span class="vd ${vc}">${vIcon}</span>` : "";
-    const tip = v?.why ? ` title="${String(v.why).replace(/"/g, "&quot;")}"` : "";
-    const dw = v?.why ? ` data-why="${x.md}：${String(v.why).replace(/"/g, "&quot;")}" onclick="document.getElementById('upWhy').textContent=this.dataset.why"` : "";
-    return `<span class="up-chip${isT ? " tomorrow" : ""}"${tip}${dw}>${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}</span>`;
-  }).join("") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成（チップに触れると理由）</span><div class="up-why" id="upWhy"></div>` : "");
+    const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const whyHtml = v?.why ? `<span class="why">${esc(v.why)}</span>` : "";
+    return `<span class="up-chip${isT ? " tomorrow" : ""}">${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}${whyHtml}</span>`;
+  }).join("") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成）</span>` : "");
   box.hidden = false;
 }
 
