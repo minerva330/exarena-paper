@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22d">
+<link rel="stylesheet" href="style.css?v=2026-12-22e">
 </head>
 <body>
 <div class="newspaper">
@@ -525,12 +525,47 @@ function reviewHtml(st) {
   }).join("");
   const all = (st.units || []).map(val).filter(v => v !== null);
   const avg = all.length ? Math.round(all.reduce((a, b) => a + b, 0) / all.length) : 0;
-  const best = (st.units || []).map(u => [u, val(u)]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1])[0];
   const auto = fc.auto ? "（自動選定の予想）" : "";
+  // 予想した日より前の成績（なぜ選んだ／選ばなかったかの材料）
+  const before = ds.slice(0, -1);
+  const pre = u => {
+    const v1 = (() => { const c = st.data?.[u]?.[before[before.length - 1]]; const v = typeof c === "object" ? c?.diff : c; return typeof v === "number" ? v : null; })();
+    const s7 = before.slice(-7).reduce((a, x) => { const c = st.data?.[u]?.[x]; const v = typeof c === "object" ? c?.diff : c; return a + (typeof v === "number" ? v : 0); }, 0);
+    return `前日${v1 === null ? "—" : fmt(v1)}・直近7日${fmt(s7)}`;
+  };
+  const cellTxt = u => { const c = st.data?.[u]?.[d]; if (!c || typeof c !== "object") return ""; return isPachi ? (c.bonus || "") : [c.bonus, c.synth && c.synth !== "-" ? c.synth : ""].filter(Boolean).join("・"); };
+  const markOf = {};
+  fc.marks.forEach(x => String(x.unit).split(/[・,、\s]+/).filter(Boolean).forEach(u => { markOf[u] = x.mark; }));
+  // 朝の作業が書く振り返りコメント（今日の予想に {review:{date, best, miss}} として入る）
+  const nfr = (st.nextForecast || {}).review;
+  const rv = (nfr && nfr.date === d) ? nfr : (fc.review || {});
+  const best = (st.units || []).map(u => [u, val(u)]).filter(x => x[1] !== null).sort((a, b) => b[1] - a[1])[0];
+  let bestHtml = "";
+  if (best) {
+    const mk = markOf[best[0]];
+    const tag = mk ? (mk === "×" ? `<span class="rv-ng">×を付けていた</span>` : `<span class="rv-ok">${mk}で的中</span>`) : `<span class="rv-ng">無印（取りこぼし）</span>`;
+    bestHtml = `<div class="rv-best">🏆 一番出た台：<span class="unit-link" onclick="swGo(cur, ['${best[0]}'])">${best[0]}番台</span> <b class="pos">${fmt(best[1])}${unitWord}</b>（${cellTxt(best[0])}） ${tag}
+      <div class="rv-sub">予想時点の成績：${pre(best[0])}</div>${rv.best ? `<div class="rv-why-x">${rv.best}</div>` : ""}</div>`;
+  }
+  // 外れた印
+  const misses = [];
+  fc.marks.forEach(x => String(x.unit).split(/[・,、\s]+/).filter(Boolean).forEach(u => {
+    const v = val(u); if (v === null) return;
+    const good = x.mark === "×" ? v <= 0 : v > 0;
+    if (!good) misses.push(`${x.mark}${u} ${fmt(v)}（${cellTxt(u)}）`);
+  }));
+  let whyHtml = "";
+  if (misses.length || rv.miss) {
+    whyHtml = `<div class="rv-why"><div class="rv-why-t">🔍 外れの要因</div>
+      ${misses.length ? `<div class="rv-sub">外れた印：${misses.join(" ／ ")}</div>` : `<div class="rv-sub">外れた印はなし</div>`}
+      ${rv.miss ? `<div class="rv-why-x">${rv.miss}</div>` : ""}
+      ${!rv.miss && misses.length ? `<div class="rv-why-x rv-dim">詳しい要因は翌朝の更新で書き込まれます</div>` : ""}</div>`;
+  }
   return `<div class="review">
     <div class="rv-title">📝 前日${d}の予想の振り返り${auto}</div>
     ${rows}
-    <div class="rv-sum">的中 <b>${hit}/${tot}</b>（◎〜△はプラス、×はマイナスで的中） ／ 全台平均 ${fmt(avg)}${unitWord}${best ? ` ／ 最高 ${best[0]}番台 ${fmt(best[1])}${unitWord}` : ""}</div>
+    <div class="rv-sum">的中 <b>${hit}/${tot}</b>（◎〜△はプラス、×はマイナスで的中） ／ 全台平均 ${fmt(avg)}${unitWord}</div>
+    ${bestHtml}${whyHtml}
   </div>`;
 }
 function spec4Html(key) {
@@ -859,7 +894,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22d";
+  const SITE_VERSION = "2026-12-22f";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
