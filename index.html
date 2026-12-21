@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21p">
+<link rel="stylesheet" href="style.css?v=2026-12-21q">
 </head>
 <body>
 <div class="newspaper">
@@ -24,15 +24,15 @@
         <button class="cat-tab" id="cat-pachi" onclick="swCat('pachi')">パチンコ</button>
       </div>
       <div class="tabs">
-        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="swTab('bancho')">押忍!番長番付（1084-1099）</button>
-        <button class="tab" id="tab-juoh" data-cat="slot" onclick="swTab('juoh')">スマスロ獣王（871-876）</button>
-        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swTab('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
-        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="swTab('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
-        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swTab('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
-        <button class="tab" id="tab-hokuto" data-cat="slot" onclick="swTab('hokuto')">スマスロ北斗の拳（758-765）</button>
-        <button class="tab" id="tab-tensei2" data-cat="slot" onclick="swTab('tensei2')">北斗 転生の章2（906-909）</button>
-        <button class="tab" id="tab-basilisk4" data-cat="slot" onclick="swTab('basilisk4')">バジリスクIV（新台）</button>
-        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swTab('garo12')" hidden>e牙狼12（541-555・586-600）</button>
+        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="swTab('bancho')" data-full="押忍!番長番付（1084-1099）"><b>番長番付</b><small>1084-1099</small></button>
+        <button class="tab" id="tab-juoh" data-cat="slot" onclick="swTab('juoh')" data-full="スマスロ獣王（871-876）"><b>獣王</b><small>871-876</small></button>
+        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swTab('yoshimune')" data-full="真打 吉宗（1079-1083・1100-1104）"><b>吉宗</b><small>1079-1083・1100-1104</small></button>
+        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="swTab('okigorgeous')" data-full="沖ドキ!ゴージャス（844-850）"><b>沖ドキゴージャス</b><small>844-850</small></button>
+        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swTab('okiduo')" data-full="沖ドキ!DUOアンコール（851-863）"><b>沖ドキDUO</b><small>851-863</small></button>
+        <button class="tab" id="tab-hokuto" data-cat="slot" onclick="swTab('hokuto')" data-full="スマスロ北斗の拳（758-765）"><b>北斗の拳</b><small>758-765</small></button>
+        <button class="tab" id="tab-tensei2" data-cat="slot" onclick="swTab('tensei2')" data-full="北斗 転生の章2（906-909）"><b>北斗 転生2</b><small>906-909</small></button>
+        <button class="tab" id="tab-basilisk4" data-cat="slot" onclick="swTab('basilisk4')" data-full="バジリスクIV（新台）"><b>バジリスクIV</b><small>新台</small></button>
+        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swTab('garo12')" data-full="e牙狼12（541-555・586-600）" hidden><b>e牙狼12</b><small>541-555・586-600</small></button>
       </div>
     </div>
   </div>
@@ -223,7 +223,8 @@ function showCat(c) {
     const k = b.id.replace("tab-", "");
     const has = (loadM(k).dates || []).length > 0;
     b.hidden = b.dataset.cat !== c || !has;  // データがまだ無い機種（新台など）は出さない
-    if (has && /（新台）$/.test(b.textContent)) { const us = loadM(k).units || []; if (us.length) b.textContent = b.textContent.replace("（新台）", `（${us[0]}-${us[us.length - 1]}）`); }
+    const sm = b.querySelector("small");
+    if (has && sm && sm.textContent === "新台") { const us = loadM(k).units || []; if (us.length) { sm.textContent = `${us[0]}-${us[us.length - 1]}`; b.dataset.full = b.dataset.full.replace("（新台）", `（${sm.textContent}）`); } }
   });
 }
 function swCat(c) {
@@ -518,9 +519,9 @@ function render() {
   renderTomorrow();
   renderSched();
   showCat(MACHINE_CAT[cur]);
-  { const mn = document.getElementById("machSecName"); if (mn) mn.textContent = document.getElementById("tab-" + cur)?.textContent || st.name || ""; }
+  { const mn = document.getElementById("machSecName"); if (mn) mn.textContent = document.getElementById("tab-" + cur)?.dataset.full || st.name || ""; }
   renderFloor();
-  { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
+  { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.dataset.full || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
@@ -778,7 +779,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21p";
+  const SITE_VERSION = "2026-12-21q";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
