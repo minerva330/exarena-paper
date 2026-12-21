@@ -48,6 +48,10 @@
   .tp-row:hover { border-color: #f97316; }
   .tp-name { font-size: 12px; font-weight: 900; color: #4a044e; }
   .tp-count { font-size: 18px; font-weight: 900; color: #c2410c; margin-right: 2px; }
+  .tp-meta { font-size: 10.5px; color: #64748b; font-weight: 800; margin-left: 4px; }
+  .tp-line { display: flex; align-items: baseline; gap: 3px; flex-wrap: wrap; }
+  .tp-lbl { font-size: 11px; font-weight: 900; color: #fff; background: #ea580c; border-radius: 5px; padding: 1px 6px; margin-right: 3px; }
+  .tp-avg { font-size: 11px; font-weight: 800; color: #9a3412; margin-left: 6px; }
   .tp-zero { font-size: 12px; color: #94a3b8; font-weight: 800; }
   .tp-best { font-size: 11px; color: #334155; font-weight: 800; }
   .tp-hits { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; align-items: center; }
@@ -450,16 +454,17 @@ function renderTopics() {
         }
       });
     });
-    return { key: m.id, name: m.name, cnt, best, days: m.dates.filter(d => Number(d.split("/")[0]) === month).length };
+    return { key: m.id, name: m.name, cnt, best, nu: (m.units || []).length, days: m.dates.filter(d => Number(d.split("/")[0]) === month).length };
   }).sort((a, b) => b.cnt - a.cnt);
   const short = n => n.replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
   const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
-  box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">スロットで1日+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た台の回数（タップでその機種へ）</span></div>
+  box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">${month}月に、1台が1日で+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た回数（タップでその機種の差枚表へ）</span></div>
     <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="swGo('${r.key}')">
-      <div class="tp-name">${short(r.name)} <span class="tp-best">（${r.days}日分）</span></div>
-      ${r.cnt ? `<div><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span> <span class="tp-best">最高 ${r.best.u}番台 <span class="${r.best.v >= 10000 ? "rainbow" : "pos"}">${fmt(r.best.v)}</span>（${r.best.d}）</span></div>` : `<div class="tp-zero">まだなし</div>`}
+      <div class="tp-name">${short(r.name)} <span class="tp-meta">${r.nu}台・データ${r.days}日分</span></div>
+      ${r.cnt ? `<div class="tp-line"><span class="tp-lbl">+${TOPIC_MIN/1000}千枚超え</span><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span><span class="tp-avg">1日平均 ${(r.cnt / Math.max(r.days, 1)).toFixed(1)}回</span></div>
+      <div class="tp-best">最高：${r.best.u}番台 <span class="${r.best.v >= 10000 ? "rainbow" : "pos"}">${fmt(r.best.v)}</span>（${r.best.d}）</div>` : `<div class="tp-zero">+${TOPIC_MIN/1000}千枚超えはまだなし</div>`}
     </div>`).join("")}</div>
     ${hitOrder.length ? `<div class="tp-hits"><span class="tp-hits-label">最近の+${(TOPIC_MIN/1000)}千枚超え</span>${hitOrder.map(h => `<span class="tp-hit">${h.d === newest ? '<span class="new">NEW</span>' : ""}${h.d} ${short(h.name)} ${h.u} <span class="${h.v >= 10000 ? "rainbow" : "pos"}">${fmt(h.v)}</span></span>`).join("")}</div>` : ""}`;
   box.hidden = false;
