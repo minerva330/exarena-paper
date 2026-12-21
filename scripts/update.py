@@ -78,17 +78,21 @@ def evaluate(key, m, d):
                 marks[u] = x["mark"]
     if not marks:
         return
+    day_units = [u for u in m["units"] if diff(m, u, d) is not None]  # その日に稼働していた台
+    marks = {u: mk for u, mk in marks.items() if u in day_units}
+    if not marks:
+        return
     nonx = [u for u, mk in marks.items() if mk != "×"]
     wins = sum(1 for u in nonx if (diff(m, u, d) or 0) > 0)
-    plus = sum(1 for u in m["units"] if (diff(m, u, d) or 0) > 0)
+    plus = sum(1 for u in day_units if (diff(m, u, d) or 0) > 0)
     verdict = "HIT" if nonx and wins == len(nonx) else ("MISS" if wins == 0 else "MIX")
-    vals = [diff(m, u, d) or 0 for u in m["units"]]
+    vals = [diff(m, u, d) for u in day_units]
     if key == "bancho":
         text = f"印{wins}/{len(nonx)}勝"
         result = f"全体 {sum(vals):+,}枚 / " + " / ".join(f"{u} {diff(m, u, d):+,}" for u in marks)
         stats = "B/R：掲載 ｜ 合成：掲載"
     else:
-        text = f"{plus}/{len(m['units'])}プラス"
+        text = f"{plus}/{len(day_units)}プラス"
         avg = round(sum(vals) / len(vals))
         result = stats = f"平均 {avg:+,}枚"
     m.setdefault("dateBadges", {})[d] = {"verdict": verdict, "text": text, "marks": marks}
@@ -102,7 +106,7 @@ def evaluate(key, m, d):
 
 def recap(key, m):
     d = m["dates"][-1]
-    vals = {u: diff(m, u, d) for u in m["units"]}
+    vals = {u: diff(m, u, d) for u in m["units"] if diff(m, u, d) is not None}
     tot = sum(vals.values())
     allsum = sum(diff(m, u, x) or 0 for u in m["units"] for x in m["dates"])
     if key == "bancho":
@@ -110,7 +114,7 @@ def recap(key, m):
         left = sum(v for u, v in vals.items() if int(u) >= 1092)
         plus = sum(v > 0 for v in vals.values())
         m["banner"] = f"自動更新 / {d}全体 {tot:+,}枚 / {len(m['dates'])}日累計 {allsum:+,}枚"
-        m["prevRecap"] = f"前日{d}結果：全体{tot:+,}枚（右島{right:+,} / 左島{left:+,}） {plus}/16台プラス"
+        m["prevRecap"] = f"前日{d}結果：全体{tot:+,}枚（右島{right:+,} / 左島{left:+,}） {plus}/{len(vals)}台プラス"
     else:
         avg = round(tot / len(vals))
         m["banner"] = f"自動更新 / {d}平均 {avg:+,}枚"
@@ -161,7 +165,7 @@ def stop_line(m):
 
 def auto_forecast(key, m, target):
     """Claudeの予想がない日のための自動の印。通算成績・直近の合成・前日の凹みを点数化。"""
-    us, ds = m["units"], m["dates"]
+    us, ds = (m.get("activeUnits") or m["units"]), m["dates"]
     last = ds[-1]
     window = ds[-30:]
     tot = {u: sum(diff(m, u, d) or 0 for d in window) for u in us}
@@ -239,13 +243,22 @@ def main():
                 continue
             day = days[d]
             rows = day.get("units") or {}
-            if set(rows) != set(m["units"]):
-                log(f"{key} {d}: units mismatch {sorted(rows)}")
+            if not rows:
                 continue
-            vals = [rows[u][0] for u in m["units"]]
+            if set(rows) != set(m["units"]):
+                # 台数の増減（撤去・増台）。平均の照合が通れば受け入れ、新しい台番は追加する
+                gone = sorted(set(m["units"]) - set(rows), key=int)
+                newu = sorted(set(rows) - set(m["units"]), key=int)
+                log(f"{key} {d}: units changed (-{','.join(gone) or 'なし'} / +{','.join(newu) or 'なし'})")
+            vals = [rows[u][0] for u in rows]
             if "avg" in day and abs(sum(vals) / len(vals) - day["avg"]) > 1:
                 log(f"{key} {d}: average check failed")
                 continue
+            for u in rows:
+                if u not in m["units"]:
+                    m["units"].append(u)
+                    m["units"].sort(key=int)
+                    m["data"].setdefault(u, {})
             for u, row in rows.items():
                 if len(row) == 2:  # パチンコ：[差玉, 回転数]
                     m["data"][u][d] = {"diff": row[0], "bonus": f"{row[1]:,}回転", "synth": "-"}
@@ -259,6 +272,16 @@ def main():
             added = True
         if added:
             recap(key, m)
+
+    # 2b) 最新日に稼働している台（撤去された台を予想から外すため）
+    for key, m in data["machines"].items():
+        if m.get("dates"):
+            last = m["dates"][-1]
+            act = [u for u in m["units"] if last in m["data"].get(u, {})]
+            if act and len(act) < len(m["units"]):
+                m["activeUnits"] = act
+            else:
+                m.pop("activeUnits", None)
 
     # 3) 本日の予想
     for key, m in data["machines"].items():
