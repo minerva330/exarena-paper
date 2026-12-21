@@ -56,6 +56,7 @@
   .tp-hit .new { background: #ef4444; color: #fff; border-radius: 5px; padding: 0 4px; margin-right: 3px; font-size: 10px; }
   .up-chip.up-hide { display: none !important; }
   .up-more { display: block; width: 100%; margin: 4px 0 2px; padding: 6px; border: 1.5px dashed #f472b6; border-radius: 10px; background: #fff; color: #be185d; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .mat-name { font-size: 0.8em; color: #be185d; margin-left: 4px; }
   .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: rgba(30,16,53,0.92); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; scrollbar-width: none; }
   .jump::-webkit-scrollbar { display: none; }
   .jump a { color: #fef08a; font-size: 12px; font-weight: 900; text-decoration: none; padding: 3px 10px; border: 1px solid rgba(254,240,138,0.4); border-radius: 999px; }
@@ -181,12 +182,12 @@
         <button class="cat-tab" id="cat-pachi" onclick="swCat('pachi')">パチンコ</button>
       </div>
       <div class="tabs">
-        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
-        <button class="tab" id="tab-juoh" data-cat="slot" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
-        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
-        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="sw('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
-        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="sw('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
-        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="sw('garo12')" hidden>e牙狼12（541-555・586-600）</button>
+        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="swGo('bancho')">押忍!番長番付（1084-1099）</button>
+        <button class="tab" id="tab-juoh" data-cat="slot" onclick="swGo('juoh')">スマスロ獣王（871-876）</button>
+        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swGo('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
+        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="swGo('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
+        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swGo('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
+        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swGo('garo12')" hidden>e牙狼12（541-555・586-600）</button>
       </div>
     </div>
   </div>
@@ -227,7 +228,7 @@
     <div class="conf-bar" id="confBar"></div>
     <div class="pred-grid" id="predGrid" style="display:none;"></div>
     <div class="sec-hd" id="secMat">
-      <h2>日別差枚マトリクス</h2>
+      <h2>日別差枚マトリクス<span class="mat-name" id="matName"></span></h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="toggleMatBtn" onclick="toggleMat()">マトリクスをたたむ</button>
         <span class="sec-tag">閲覧専用・手入力なし</span>
@@ -375,6 +376,15 @@ function swCat(c) {
   if (!lastByCat[c]) return;
   sw(lastByCat[c]);
 }
+function swGo(m) {
+  sw(m);
+  if (!matOpen) toggleMat();
+  requestAnimationFrame(() => {
+    const w = document.getElementById("matWrap");
+    [w, ...w.querySelectorAll("*")].forEach(el => { if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) el.scrollLeft = el.scrollWidth; });
+    document.getElementById("secMat").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
 function sw(m) {
   const keys = Object.keys(MACHINE_CAT);
   if (!keys.includes(m)) return;
@@ -447,7 +457,7 @@ function renderTopics() {
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
   box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">スロットで1日+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た台の回数（タップでその機種へ）</span></div>
-    <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="sw('${r.key}')">
+    <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="swGo('${r.key}')">
       <div class="tp-name">${short(r.name)} <span class="tp-best">（${r.days}日分）</span></div>
       ${r.cnt ? `<div><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span> <span class="tp-best">最高 ${r.best.u}番台 <span class="${r.best.v >= 10000 ? "rainbow" : "pos"}">${fmt(r.best.v)}</span>（${r.best.d}）</span></div>` : `<div class="tp-zero">まだなし</div>`}
     </div>`).join("")}</div>
@@ -495,6 +505,7 @@ function render() {
   document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   renderUpcoming();
   renderTopics();
+  { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
