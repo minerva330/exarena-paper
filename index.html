@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21q">
+<link rel="stylesheet" href="style.css?v=2026-12-22a">
 </head>
 <body>
 <div class="newspaper">
@@ -474,6 +474,23 @@ function renderToday() {
   applyFold("today");
   box.hidden = false;
 }
+// 設定4以上の目安（メーカー公表値・解析サイト掲載値）。機種名の取り違えに注意：
+//  獣王 = 「スマスロ 獣王」（2026年10月導入）、番長番付 = 「押忍!番長番付」
+const SPEC4 = {
+  bancho:      { what: "AT初当り", v: "1/282.1", note: "偶数設定が軽い機種。設定5は1/344.1と重く、初当りだけでは見抜けない" },
+  juoh:        { what: "AT（サバンナチャンス）初当り", v: "1/295.8", note: "1/300を切るかが目安" },
+  yoshimune:   { what: "AT初当り", v: "1/398.1", note: "1/400を切るかが目安" },
+  okigorgeous: { what: "ボーナス初当り", v: "1/256.5", note: "設定4は無いので設定5の値。天国モードの連チャンを除いて数える" },
+  okiduo:      { what: "ボーナス初当り", v: "1/192.1", note: "設定4は無いので設定5の値。連チャン中を除いて数える" },
+  hokuto:      { what: "AT（バトルボーナス）初当り", v: "1/297.8", note: "北斗揃いは全設定共通なので除く" },
+  tensei2:     { what: "AT初当り", v: "1/298.7", note: "1/300前後が目安" },
+  basilisk4:   { what: "AT（バジリスクタイム）初当り", v: "1/264.6", note: "設定5は1/274.1。新台のため数値は今後変わる可能性あり" },
+};
+function spec4Html(key) {
+  const x = SPEC4[key];
+  if (!x) return "";
+  return `<div class="stop-line spec4">設定4以上の目安：${x.what} <b>${x.v}</b> より重ければヤメ<span class="spec4-note">（${x.note}）</span></div>`;
+}
 let upMore = false;
 function renderUpcoming() {
   const box = document.getElementById("upcoming");
@@ -529,7 +546,8 @@ function render() {
     <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
     <div class="forecast-lead">${nf.lead || ""}</div>
     <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span>${x.unit}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
-    <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>`;
+    <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>
+    ${spec4Html(cur)}`;
   applyFold("forecast");
 
   let grand = 0, cells = 0;
@@ -793,7 +811,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21s";
+  const SITE_VERSION = "2026-12-22a";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
