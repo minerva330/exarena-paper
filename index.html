@@ -19,6 +19,11 @@
   .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .tab { padding: 8px 16px; border-radius: 999px; border: 2px solid #fff; background: rgba(30,16,53,0.45); color: #fff; font-weight: 900; cursor: pointer; font-size: 12.5px; }
   .tab.active { background: #fef08a; color: #831843; border-color: #fef08a; }
+  .tab-area { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+  .cat-tabs { display: inline-flex; background: rgba(30,16,53,0.55); border: 2px solid #fff; border-radius: 999px; padding: 3px; gap: 2px; }
+  .cat-tab { padding: 6px 18px; border-radius: 999px; border: 0; background: transparent; color: #fff; font-weight: 900; cursor: pointer; font-size: 13px; letter-spacing: .05em; }
+  .cat-tab.active { background: #fff; color: #831843; }
+  .tab[hidden] { display: none; }
   .body { padding: 16px 20px 22px; }
   .recap-ticker { background: linear-gradient(90deg, #fdf2f8 0%, #fef9c3 50%, #ecfeff 100%); border: 2px dashed var(--pink); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 900; color: #4a044e; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .recap-badge { background: #be123c; color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 11px; }
@@ -129,11 +134,17 @@
       <div class="logo">勝馬！エクス・アリーナ<span>POP号外 v26</span></div>
       <div class="meta" id="metaLine"></div>
     </div>
-    <div class="tabs">
-      <button class="tab active" id="tab-bancho" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
-      <button class="tab" id="tab-juoh" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
-      <button class="tab" id="tab-yoshimune" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
-      <button class="tab" id="tab-garo12" onclick="sw('garo12')">e牙狼12（541-555・586-600）</button>
+    <div class="tab-area">
+      <div class="cat-tabs">
+        <button class="cat-tab active" id="cat-slot" onclick="swCat('slot')">スロット</button>
+        <button class="cat-tab" id="cat-pachi" onclick="swCat('pachi')">パチンコ</button>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
+        <button class="tab" id="tab-juoh" data-cat="slot" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
+        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
+        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="sw('garo12')" hidden>e牙狼12（541-555・586-600）</button>
+      </div>
     </div>
   </div>
   <div class="body">
@@ -304,10 +315,22 @@ function syncLatest() {
   document.getElementById("status").textContent = "最新データに同期しました。";
 }
 
+const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", garo12: "pachi" };
+const lastByCat = { slot: "bancho", pachi: "garo12" };
+function showCat(c) {
+  ["slot", "pachi"].forEach(k => { const b = document.getElementById("cat-" + k); if (b) b.classList.toggle("active", k === c); });
+  document.querySelectorAll(".tabs .tab[data-cat]").forEach(b => { b.hidden = b.dataset.cat !== c; });
+}
+function swCat(c) {
+  if (!lastByCat[c]) return;
+  sw(lastByCat[c]);
+}
 function sw(m) {
-  const keys = ["bancho", "juoh", "yoshimune", "garo12"];
+  const keys = Object.keys(MACHINE_CAT);
   if (!keys.includes(m)) return;
   cur = m;
+  lastByCat[MACHINE_CAT[m]] = m;
+  showCat(MACHINE_CAT[m]);
   keys.forEach(k => { const el = document.getElementById("tab-" + k); if (el) el.classList.toggle("active", m === k); });
   render();
 }
