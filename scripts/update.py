@@ -1,50 +1,28 @@
 #!/usr/bin/env python3
-"""エクス・アリーナ東京の番長・獣王データを みんレポ から取り込み、data.json を更新する。
+"""エクス・アリーナ東京の番長・獣王データを data.json にまとめる。
 
-GitHub Actions から毎日実行される。標準ライブラリのみ使用。
-- みんレポの店舗タグページから日別レポートを探し、未取り込みの日を機種別ページから読む
-- 平均行と照合して読み取りを検証する
+GitHub Actions から実行される。標準ライブラリのみ使用。外部サイトへはアクセスしない。
+- forecast.json の newData（Claudeの予約タスクが みんレポ から読んだ台別データ）を取り込む
+- 平均値と照合して検証する
 - 予想（forecastHistory）と結果を照らし合わせて dateBadges / predictions を追加する
 - forecast.json（Claudeが書く予想）があれば nextForecast に反映、なければ自動で印を出す
 """
 import datetime as dt
 import json
 import re
-import sys
-import time
-import urllib.parse
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data.json"
 FORECAST = ROOT / "forecast.json"
-TAG_URL = "https://min-repo.com/tag/%e3%82%a8%e3%82%af%e3%82%b9%e3%83%bb%e3%82%a2%e3%83%aa%e3%83%bc%e3%83%8a%e6%9d%b1%e4%ba%ac/"
-KISHU = {"bancho": "押忍!番長番付", "juoh": "スマスロ獣王"}
 JST = dt.timezone(dt.timedelta(hours=9))
 WD = "月火水木金土日"
-UA = "Mozilla/5.0 (exarena-paper data updater; +https://minerva330.github.io/exarena-paper/)"
 LOG = []
 
 
 def log(msg):
     print(msg)
     LOG.append(msg)
-
-
-def fetch(url):
-    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja"})
-    for i in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                body = r.read().decode("utf-8", "replace")
-                title = re.search(r"<title>([^<]*)", body)
-                log(f"GET {url[:60]} -> {r.status}, {len(body)} bytes, title={title.group(1)[:40] if title else '-'}")
-                return body
-        except Exception as e:  # noqa: BLE001
-            log(f"fetch failed ({i + 1}/3) {url[:60]}: {e}")
-            time.sleep(5)
-    return ""
 
 
 def today():
@@ -73,42 +51,6 @@ def num(s):
 
 def cells(row):
     return [re.sub(r"<[^>]+>", "", c).strip() for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)]
-
-
-def report_ids(html):
-    """店舗タグページ → {'12/20': '3540358', ...}"""
-    out = {}
-    for rid, m, d in re.findall(r'href="https://min-repo\.com/(\d+)/">(\d+)/(\d+)\(', html):
-        out.setdefault(f"{int(m)}/{int(d)}", rid)
-    return out
-
-
-def parse_kishu(html, units):
-    """機種別ページ → {unit: (diff, bb, rb, synth_den)}。検証に失敗したら None。"""
-    i = html.find("データ一覧</h2>")
-    if i < 0:
-        return None
-    table = html[i: html.find("</table>", i)]
-    rows, avg = {}, None
-    for r in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S):
-        c = cells(r)
-        if len(c) < 8:
-            continue
-        if c[0] == "平均":
-            avg = num(c[1])
-        elif c[0] in units:
-            den = re.match(r"1/(\d+)", c[7])
-            rows[c[0]] = (num(c[1]), num(c[4]) or 0, num(c[5]) or 0, int(den.group(1)) if den else None)
-    if set(rows) != set(units) or any(v[0] is None for v in rows.values()):
-        log(f"  units mismatch: got {sorted(rows)}")
-        for r in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[:3]:
-            log("  row: " + repr(r[:300]))
-        return None
-    calc = sum(v[0] for v in rows.values()) / len(rows)
-    if avg is not None and abs(calc - avg) > 1:
-        log(f"  average check failed: calc {calc:.1f} vs page {avg}")
-        return None
-    return rows
 
 
 def diff(m, u, d):
@@ -238,30 +180,29 @@ def main():
         if nf and nf.get("targetDate"):
             m.setdefault("forecastHistory", {}).setdefault(nf["targetDate"].split("（")[0], nf)
 
-    # 2) みんレポから未取り込みの日を読む
-    ids = report_ids(fetch(TAG_URL))
-    log(f"report pages found: {sorted(ids, key=to_date)[-7:]}")
+    # 2) forecast.json の newData を取り込む（日付順・未取り込みの日だけ）
+    new = fc_file.get("newData") or {}
     for key, m in data["machines"].items():
-        last = to_date(m["dates"][-1])
-        todo = sorted((d for d in ids if last < to_date(d) < t), key=to_date)
+        days = new.get(key) or {}
         added = False
-        for d in todo:
-            url = f"https://min-repo.com/{ids[d]}/?kishu={urllib.parse.quote(KISHU[key])}"
-            try:
-                rows = parse_kishu(fetch(url), m["units"])
-            except Exception as e:  # noqa: BLE001
-                log(f"{key} {d}: parse error {e!r}")
-                rows = None
-            if rows is None:
-                log(f"{key} {d}: skipped (data not ready or check failed)")
-                break  # 日付の連続性を保つため、この日以降は次回に回す
+        for d in sorted(days, key=to_date):
+            if d in m["dates"] or to_date(d) <= to_date(m["dates"][-1]):
+                continue
+            day = days[d]
+            rows = day.get("units") or {}
+            if set(rows) != set(m["units"]):
+                log(f"{key} {d}: units mismatch {sorted(rows)}")
+                break
+            vals = [rows[u][0] for u in m["units"]]
+            if "avg" in day and abs(sum(vals) / len(vals) - day["avg"]) > 1:
+                log(f"{key} {d}: average check failed")
+                break
             for u, (df, bb, rb, den) in rows.items():
                 m["data"][u][d] = {"diff": df, "bonus": f"B{bb}/R{rb}", "synth": f"1/{den}" if den else "-"}
             m["dates"].append(d)
             log(f"{key} {d}: added {len(rows)} units")
             evaluate(key, m, d)
             added = True
-            time.sleep(2)
         if added:
             recap(key, m)
 
@@ -283,7 +224,8 @@ def main():
         for d in sorted(hist, key=to_date)[:-60]:
             del hist[d]
 
-    data["updateLog"] = LOG  # 直近の実行内容（サイトの表示には使われない）
+    if LOG:
+        data["updateLog"] = LOG  # 直近の取り込み内容（サイトの表示には使われない）
     after = json.dumps(data, ensure_ascii=False, sort_keys=True)
     if after != before:
         data["updatedAt"] = dt.datetime.now(JST).isoformat(timespec="seconds")
