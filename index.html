@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
 <style>
   :root {
@@ -701,7 +706,7 @@ render();
       btn.type = 'button';
       btn.textContent = '🔄 最新データ更新';
       btn.style.cssText = 'padding:6px 12px;border-radius:6px;border:1px solid #d4af37;background:#26211b;color:#fff;font-weight:700;cursor:pointer;font-size:12px;white-space:nowrap;';
-      btn.addEventListener('click', () => syncRemote(true));
+      btn.addEventListener('click', () => { if(window.exarenaCheckSite) window.exarenaCheckSite(); syncRemote(true); });
       right.appendChild(btn);
 
       bar.appendChild(left);
@@ -759,10 +764,37 @@ render();
 
   window.exarenaSyncRemote = syncRemote;
 
+  // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
+  const SITE_VERSION = "2026-12-21b";
+  let lastSync = Date.now();
+  async function checkSiteVersion(){
+    try {
+      const r = await fetch(`index.html?t=${Date.now()}`, { cache: 'no-store' });
+      if(!r.ok) return;
+      const m = (await r.text()).match(/const SITE_VERSION = "([^"]+)"/);
+      if(m && m[1] !== SITE_VERSION){
+        location.replace(location.pathname + '?v=' + Date.now());
+      }
+    } catch(_e){}
+  }
+  function resumeSync(){
+    if(document.visibilityState !== 'visible') return;
+    if(Date.now() - lastSync < 30000) return;
+    lastSync = Date.now();
+    checkSiteVersion();
+    syncRemote(false);
+  }
+  document.addEventListener('visibilitychange', resumeSync);
+  window.addEventListener('focus', resumeSync);
+  window.addEventListener('pageshow', e => { if(e.persisted){ lastSync = 0; resumeSync(); } });
+  setInterval(() => { if(document.visibilityState === 'visible'){ lastSync = 0; resumeSync(); } }, 5 * 60 * 1000);
+  window.exarenaCheckSite = checkSiteVersion;
+
   function boot(){
     ensureTopSyncBar();
     updateLabel(SEED.updatedAt, '待機中');
     syncRemote(false);
+    if(window.exarenaCheckSite) window.exarenaCheckSite();
   }
 
   if(document.readyState === 'loading'){
