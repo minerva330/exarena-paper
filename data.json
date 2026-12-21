@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-21T14:19:33+09:00",
+  "updatedAt": "2026-12-21T14:21:05+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -3522,5 +3522,12 @@
         }
       }
     }
-  }
+  },
+  "updateLog": [
+    "GET https://min-repo.com/tag/%e3%82%a8%e3%82%af%e3%82%b9%e3%83%b -> 200, 165328 bytes, title=エクスアリーナ東京 データ一覧 | スロット差枚データ詳細 &#8211; みん",
+    "report pages found: ['12/14', '12/15', '12/16', '12/17', '12/18', '12/19', '12/20']",
+    "GET https://min-repo.com/3536485/?kishu=%E3%82%B9%E3%83%9E%E3%82 -> 200, 109223 bytes, title=12/18(金) エクスアリーナ東京 | スロット差枚データ詳細 &#8211;",
+    "  units mismatch: got ['871', '872', '873', '874', '875', '876']",
+    "juoh 12/18: skipped (data not ready or check failed)"
+  ]
 }
