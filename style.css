@@ -253,3 +253,4 @@
 .stop-line.spec4 { margin-top: 6px; background: rgba(254,240,138,0.15); border: 1px dashed #fef08a; }
 .stop-line.spec4 b { color: #fff; font-size: 1.05em; }
 .spec4-note { display: block; font-size: 11px; font-weight: 700; opacity: .85; margin-top: 2px; }
+.gone-tag { display: block; font-size: 9px; color: #9ca3af; font-weight: 800; }
