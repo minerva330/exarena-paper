@@ -242,3 +242,4 @@
 .sched-mini .sm-next { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .sched-mini .sm-next b { color: #fde68a; }
 .sched-mini .sm-rule { font-size: 10px; color: #bfb6a3; }
+.jump a.jump-ext { background: #fef08a; color: #831843; border-color: #fef08a; }
