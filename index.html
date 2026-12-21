@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21l">
+<link rel="stylesheet" href="style.css?v=2026-12-21m">
 </head>
 <body>
 <div class="newspaper">
@@ -35,7 +35,7 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
     <div class="today" id="today" hidden></div>
     <div class="today tmr" id="tomorrow" hidden></div>
@@ -360,6 +360,12 @@ function ifGoHtml(text) {
   return parts.join("・") + (tail ? `<span class="ifgo-r">${esc(tail)}</span>` : "");
 }
 function ifGoLbl(v) { return v === "見送り" ? "それでも行くなら" : (v === "行く" ? "狙い目候補" : "行くなら"); }
+function renderFloor() {
+  const a = document.getElementById("floorLink"); if (!a) return;
+  const fm = REMOTE_PAYLOAD?.floorMap;
+  a.textContent = fm?.updated ? `🗺 フロアマップ（${fm.updated}更新）↗` : "🗺 フロアマップ↗";
+  a.title = "ぱちタウン掲載の最新フロアマップを開きます";
+}
 function renderSched() {
   const el = document.getElementById("schedMini"); if (!el) return;
   const now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
@@ -497,6 +503,7 @@ function render() {
   renderToday();
   renderTomorrow();
   renderSched();
+  renderFloor();
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
@@ -755,7 +762,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21l";
+  const SITE_VERSION = "2026-12-21m";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
