@@ -162,6 +162,8 @@
         <button class="tab active" id="tab-bancho" data-cat="slot" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
         <button class="tab" id="tab-juoh" data-cat="slot" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
         <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
+        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="sw('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
+        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="sw('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
         <button class="tab" id="tab-garo12" data-cat="pachi" onclick="sw('garo12')" hidden>e牙狼12（541-555・586-600）</button>
       </div>
     </div>
@@ -335,7 +337,7 @@ function syncLatest() {
   document.getElementById("status").textContent = "最新データに同期しました。";
 }
 
-const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", garo12: "pachi" };
+const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", garo12: "pachi" };
 const lastByCat = { slot: "bancho", pachi: "garo12" };
 function showCat(c) {
   ["slot", "pachi"].forEach(k => { const b = document.getElementById("cat-" + k); if (b) b.classList.toggle("active", k === c); });
