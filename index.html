@@ -114,6 +114,13 @@
   .hide-sub .cell-sub { display: none; }
   .sec-hd .btn { white-space: nowrap; }
   @media (max-width: 600px) { .sec-hd .sec-tag { display: none; } .sec-hd h2 { font-size: 16px; } }
+  #mBody tr.hl td { background: #fef08a !important; }
+  #mBody tr.hl td:first-child { background: #db2777 !important; color: #fff !important; font-weight: 900; }
+  #mBody tr.hl td { box-shadow: inset 0 2px 0 #db2777, inset 0 -2px 0 #db2777; }
+  #mBody tr.hl-blink td { animation: hlBlink .7s ease-in-out 6; }
+  @keyframes hlBlink { 0%,100% { filter: none; } 50% { filter: brightness(0.75) saturate(1.6); } }
+  .tpick .mk, .tpick .mk2 { padding: 1px 3px; border-radius: 6px; }
+  .tpick .mk:active, .tpick .mk2:active { background: rgba(255,255,255,0.25); }
   .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: rgba(30,16,53,0.92); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; scrollbar-width: none; }
   .jump::-webkit-scrollbar { display: none; }
   .jump a { color: #fef08a; font-size: 12px; font-weight: 900; text-decoration: none; padding: 3px 10px; border: 1px solid rgba(254,240,138,0.4); border-radius: 999px; }
@@ -435,13 +442,22 @@ function swCat(c) {
   if (!lastByCat[c]) return;
   sw(lastByCat[c]);
 }
-function swGo(m) {
+let HL = { m: null, units: [] };
+function swGo(m, units) {
+  HL = { m, units: (units || []).map(String) };
   sw(m);
   if (!matOpen) toggleMat();
   requestAnimationFrame(() => {
     const w = document.getElementById("matWrap");
     [w, ...w.querySelectorAll("*")].forEach(el => { if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) el.scrollLeft = el.scrollWidth; });
-    document.getElementById("secMat").scrollIntoView({ behavior: "smooth", block: "start" });
+    const rows = HL.units.map(u => document.querySelector(`#mBody tr[data-u="${u}"]`)).filter(Boolean);
+    if (rows.length) {
+      rows.forEach(r => { r.classList.remove("hl"); void r.offsetWidth; r.classList.add("hl", "hl-blink"); });
+      rows[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => rows.forEach(r => r.classList.remove("hl-blink")), 4200);
+    } else {
+      document.getElementById("secMat").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   });
 }
 function sw(m) {
@@ -516,7 +532,7 @@ function renderTopics() {
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
   box.innerHTML = `<div class="topics-head fold-hd" onclick="toggleFold('topics')"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">${month}月に、1台が1日で+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た回数（タップでその機種の差枚表へ）</span>${foldBtn("topics")}</div>
-    <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="swGo('${r.key}')">
+    <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="swGo('${r.key}'${r.best ? `, ['${r.best.u}']` : ""})">
       <div class="tp-name">${short(r.name)} <span class="tp-meta">${r.nu}台・データ${r.days}日分</span></div>
       ${r.cnt ? `<div class="tp-line"><span class="tp-lbl">+${TOPIC_MIN/1000}千枚超え</span><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span><span class="tp-avg">1日平均 ${(r.cnt / Math.max(r.days, 1)).toFixed(1)}回</span></div>
       <div class="tp-best">最高：${r.best.u}番台 <span class="${r.best.v >= 10000 ? "rainbow" : "pos"}">${fmt(r.best.v)}</span>（${r.best.d}）</div>` : `<div class="tp-zero">+${TOPIC_MIN/1000}千枚超えはまだなし</div>`}
@@ -567,7 +583,9 @@ function renderToday() {
     const g = mk => (x.nf.marks.find(r => r.mark === mk) || {}).unit;
     const a = g("◎"), b = g("○");
     if (!a && !b) return "";
-    return `<span class="tpick" onclick="swGo('${x.k}')">${x.name}${a ? `<span class="mk">◎${a}</span>` : ""}${b ? `<span class="mk2">○${b}</span>` : ""}</span>`;
+    const us = v => String(v || "").split(/[・,、\s]+/).filter(Boolean);
+    const arr = js => JSON.stringify(js).replace(/"/g, "&quot;");
+    return `<span class="tpick" onclick="swGo('${x.k}', ${arr([...us(a), ...us(b)])})">${x.name}${a ? `<span class="mk" onclick="event.stopPropagation();swGo('${x.k}', ${arr(us(a))})">◎${a}</span>` : ""}${b ? `<span class="mk2" onclick="event.stopPropagation();swGo('${x.k}', ${arr(us(b))})">○${b}</span>` : ""}</span>`;
   }).join("");
   // 明日
   let nextHtml = "";
@@ -597,7 +615,7 @@ function renderToday() {
   });
   if (items.length) ansHtml = `<div class="today-sec"><span class="today-lbl">${lastD} 予想の答え合わせ</span><div class="ans">${items.join("")}</div><div class="ans-sum">◎○▲のうち ${hit}/${tot} 台がプラス</div></div>`;
   box.innerHTML = `<div class="today-head fold-hd" onclick="toggleFold('today')"><span class="today-badge">今日 ${esc(tgt)} の結論</span>${todayV ? `<span class="vd ${vCls(todayV.v)}">${vIcon(todayV.v)}</span>` : ""}${foldBtn("today")}<span class="today-ev">${esc(ev)}</span></div>
-    ${picks ? `<div class="today-sec"><span class="today-lbl">狙い目（タップで差枚表へ）</span><div class="today-picks">${picks}</div></div>` : ""}
+    ${picks ? `<div class="today-sec"><span class="today-lbl">狙い目（タップでその台を表示）</span><div class="today-picks">${picks}</div></div>` : ""}
     ${nextHtml}${ansHtml}`;
   applyFold("today");
   box.hidden = false;
@@ -789,7 +807,7 @@ function render() {
       const bigWin = MACHINE_CAT[cur] === "slot" && typeof v === "number" && v >= 10000;
       return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ` style="${heat(v)}"`}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
     }).join("");
-    return `<tr><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
+    return `<tr data-u="${u}"${HL.m === cur && HL.units.includes(String(u)) ? ' class="hl"' : ""}><td>${u}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
   const tw = document.querySelector("#matWrap .table-wrap");
   const twKey = cur + ":" + ds.length + ":" + (REMOTE_PAYLOAD ? 1 : 0);
@@ -898,7 +916,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21f";
+  const SITE_VERSION = "2026-12-21g";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
