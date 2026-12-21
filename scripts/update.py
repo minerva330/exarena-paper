@@ -23,7 +23,7 @@ TAG_URL = "https://min-repo.com/tag/%e3%82%a8%e3%82%af%e3%82%b9%e3%83%bb%e3%82%a
 KISHU = {"bancho": "押忍!番長番付", "juoh": "スマスロ獣王"}
 JST = dt.timezone(dt.timedelta(hours=9))
 WD = "月火水木金土日"
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+UA = "Mozilla/5.0 (exarena-paper data updater; +https://minerva330.github.io/exarena-paper/)"
 LOG = []
 
 
@@ -44,7 +44,7 @@ def fetch(url):
         except Exception as e:  # noqa: BLE001
             log(f"fetch failed ({i + 1}/3) {url[:60]}: {e}")
             time.sleep(5)
-    raise RuntimeError(f"fetch failed: {url}")
+    return ""
 
 
 def today():
@@ -247,7 +247,11 @@ def main():
         added = False
         for d in todo:
             url = f"https://min-repo.com/{ids[d]}/?kishu={urllib.parse.quote(KISHU[key])}"
-            rows = parse_kishu(fetch(url), m["units"])
+            try:
+                rows = parse_kishu(fetch(url), m["units"])
+            except Exception as e:  # noqa: BLE001
+                log(f"{key} {d}: parse error {e!r}")
+                rows = None
             if rows is None:
                 log(f"{key} {d}: skipped (data not ready or check failed)")
                 break  # 日付の連続性を保つため、この日以降は次回に回す
