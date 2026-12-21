@@ -54,6 +54,13 @@
   .tp-hits-label { font-size: 11px; font-weight: 900; color: #9a3412; }
   .tp-hit { font-size: 11.5px; font-weight: 800; background: #fff; border: 1px solid #fdba74; border-radius: 8px; padding: 2px 8px; color: #1e1b4b; }
   .tp-hit .new { background: #ef4444; color: #fff; border-radius: 5px; padding: 0 4px; margin-right: 3px; font-size: 10px; }
+  .up-chip.up-hide { display: none !important; }
+  .up-more { display: block; width: 100%; margin: 4px 0 2px; padding: 6px; border: 1.5px dashed #f472b6; border-radius: 10px; background: #fff; color: #be185d; font-weight: 900; font-size: 12px; cursor: pointer; }
+  .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: rgba(30,16,53,0.92); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { color: #fef08a; font-size: 12px; font-weight: 900; text-decoration: none; padding: 3px 10px; border: 1px solid rgba(254,240,138,0.4); border-radius: 999px; }
+  .jump a:active { background: #fef08a; color: #831843; }
+  #topics, #upcoming, #forecastBox, #secEv, #secPred, #secMat { scroll-margin-top: 52px; }
   .recap-ticker { background: linear-gradient(90deg, #fdf2f8 0%, #fef9c3 50%, #ecfeff 100%); border: 2px dashed var(--pink); border-radius: 12px; padding: 8px 14px; margin-bottom: 12px; font-size: 12.5px; font-weight: 900; color: #4a044e; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .recap-badge { background: #be123c; color: #fff; padding: 2px 9px; border-radius: 999px; font-size: 11px; }
   .forecast-box { background: linear-gradient(135deg, #4c1d95 0%, #be185d 55%, #ea580c 100%); color: #fff; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; border: 3px solid var(--gold); }
@@ -184,12 +191,15 @@
     </div>
   </div>
   <div class="body">
-    <div class="upcoming" id="upcoming" hidden></div>
+    <nav class="jump" id="jumpNav">
+      <a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+    </nav>
     <div class="topics" id="topics" hidden></div>
+    <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
     <div class="forecast-box" id="forecastBox"></div>
     <div class="kpis" id="kpis"></div>
-    <div class="sec-hd">
+    <div class="sec-hd" id="secEv">
       <h2>イベント別 予想＆実績</h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="toggleEvBtn" onclick="toggleEv()">イベント別をたたむ</button>
@@ -207,7 +217,7 @@
     </div>
     <div class="ev-rank-groups" id="evSummary"></div>
 
-    <div class="sec-hd">
+    <div class="sec-hd" id="secPred">
       <h2>過去の予想＆結果（印別勝率・信頼度）</h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="togglePredBtn" onclick="togglePred()">予想履歴を開く</button>
@@ -216,7 +226,7 @@
     </div>
     <div class="conf-bar" id="confBar"></div>
     <div class="pred-grid" id="predGrid" style="display:none;"></div>
-    <div class="sec-hd">
+    <div class="sec-hd" id="secMat">
       <h2>日別差枚マトリクス</h2>
       <div style="display:flex;gap:6px;align-items:center;">
         <button class="btn" id="toggleMatBtn" onclick="toggleMat()">マトリクスをたたむ</button>
@@ -248,13 +258,15 @@ const rankOpenState = { S: true, A: false, B: false, C: false };
 function toggleRankSec(rk) { rankOpenState[rk] = !rankOpenState[rk]; render(); }
 function setAllRanks(open) { ["S","A","B","C"].forEach(k => rankOpenState[k] = open); render(); }
 
-let evOpen = true;
-function toggleEv() {
-  evOpen = !evOpen;
+function uiGet(k, d) { try { const v = localStorage.getItem("exarena_ui_" + k); return v === null ? d : v === "1"; } catch (e) { return d; } }
+function uiSet(k, v) { try { localStorage.setItem("exarena_ui_" + k, v ? "1" : "0"); } catch (e) {} }
+let evOpen = uiGet("ev", false);
+function applyEv() {
   document.getElementById("evSummary").style.display = evOpen ? "flex" : "none";
   document.getElementById("evControls").style.display = evOpen ? "flex" : "none";
-  document.getElementById("toggleEvBtn").textContent = evOpen ? "イベント別を開く" : "イベント別をたたむ";
+  document.getElementById("toggleEvBtn").textContent = evOpen ? "イベント別をたたむ" : "イベント別を開く";
 }
+function toggleEv() { evOpen = !evOpen; uiSet("ev", evOpen); applyEv(); }
 let evSortKey = "avg";
 function setEvSort(k, el) {
   evSortKey = k;
@@ -310,17 +322,17 @@ function calcEventSummary(st) {
 }
 
 let predOpen = false;
-let matOpen = true;
+let matOpen = uiGet("mat", true);
 function togglePred() {
   predOpen = !predOpen;
   document.getElementById("predGrid").style.display = predOpen ? "grid" : "none";
   document.getElementById("togglePredBtn").textContent = predOpen ? "予想履歴を閉じる" : "予想履歴を開く";
 }
-function toggleMat() {
-  matOpen = !matOpen;
+function applyMat() {
   document.getElementById("matWrap").style.display = matOpen ? "block" : "none";
-  document.getElementById("toggleMatBtn").textContent = matOpen ? "マトリクスを開く" : "マトリクスをたたむ";
+  document.getElementById("toggleMatBtn").textContent = matOpen ? "マトリクスをたたむ" : "マトリクスを開く";
 }
+function toggleMat() { matOpen = !matOpen; uiSet("mat", matOpen); applyMat(); }
 
 function getActiveUpdatedAt() {
   return REMOTE_PAYLOAD?.updatedAt || SEED.updatedAt;
@@ -433,7 +445,7 @@ function renderTopics() {
   const short = n => n.replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "").replace(" 30Φ", "");
   const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
   const newest = recent[0];
-  const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 10);
+  const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
   box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">スロットで1日+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た台の回数（タップでその機種へ）</span></div>
     <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="sw('${r.key}')">
       <div class="tp-name">${short(r.name)} <span class="tp-best">（${r.days}日分）</span></div>
@@ -443,6 +455,7 @@ function renderTopics() {
   box.hidden = false;
 }
 
+let upMore = false;
 function renderUpcoming() {
   const box = document.getElementById("upcoming");
   const up = REMOTE_PAYLOAD?.upcomingEvents || {};
@@ -457,7 +470,7 @@ function renderUpcoming() {
   }).filter(x => x.dt > today && x.ev).sort((a, b) => a.dt - b.dt).slice(0, 7);
   if (!items.length) { box.hidden = true; return; }
   const tmr = new Date(today); tmr.setDate(tmr.getDate() + 1);
-  box.innerHTML = `<span class="upcoming-badge">今後のイベント</span>` + items.map(x => {
+  box.innerHTML = `<span class="upcoming-badge">今後のイベント</span>` + items.map((x, i) => {
     const isT = x.dt.getTime() === tmr.getTime();
     const v = (REMOTE_PAYLOAD?.upcomingVerdict || {})[x.md];
     const vc = v ? ({ "行く": "vd-go", "様子見": "vd-maybe", "見送り": "vd-skip" }[v.v] || "vd-maybe") : "";
@@ -465,8 +478,8 @@ function renderUpcoming() {
     const vHtml = v ? `<span class="vd ${vc}">${vIcon}</span>` : "";
     const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const whyHtml = v?.why ? `<span class="why">${esc(v.why)}</span>` : "";
-    return `<span class="up-chip${isT ? " tomorrow" : ""}">${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}${whyHtml}</span>`;
-  }).join("") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成）</span>` : "");
+    return `<span class="up-chip${isT ? " tomorrow" : ""}${i >= 3 && !upMore ? " up-hide" : ""}">${isT ? '<span class="tag">明日</span>' : ""}${vHtml}<b>${x.md}（${wd[x.dt.getDay()]}）</b>${x.ev}${whyHtml}</span>`;
+  }).join("") + (items.length > 3 ? `<button class="up-more" onclick="upMore=!upMore;renderUpcoming()">${upMore ? "たたむ" : "あと" + (items.length - 3) + "日分を見る"}</button>` : "") + (Object.keys(REMOTE_PAYLOAD?.upcomingVerdict || {}).length ? `<span class="up-src">判定は過去の同イベ実績と<a href="https://hall-navi.com/hole_view?hid=131004200000002850" target="_blank" rel="noopener">ホールナビ</a>の評価を参考に作成）</span>` : "");
   box.hidden = false;
 }
 
@@ -482,6 +495,7 @@ function render() {
   document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   renderUpcoming();
   renderTopics();
+  if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
     <div class="forecast-top"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span></div>
