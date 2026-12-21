@@ -195,6 +195,11 @@ def main():
     up = fc_file.get("upcoming")
     if isinstance(up, dict) and up:
         data["upcomingEvents"] = {d: e for d, e in up.items() if e}
+    vd = fc_file.get("verdicts")
+    if isinstance(vd, dict) and vd:
+        data["upcomingVerdict"] = {d: v for d, v in vd.items() if isinstance(v, dict) and v.get("v")}
+    if data.get("upcomingVerdict"):
+        data["upcomingVerdict"] = {d: v for d, v in data["upcomingVerdict"].items() if to_date(d) > t}
     if data.get("upcomingEvents"):
         data["upcomingEvents"] = {d: e for d, e in sorted(data["upcomingEvents"].items(), key=lambda x: to_date(x[0])) if to_date(d) > t}
 
