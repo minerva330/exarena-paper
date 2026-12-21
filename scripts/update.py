@@ -199,7 +199,7 @@ def main():
     if isinstance(vd, dict) and vd:
         data["upcomingVerdict"] = {d: v for d, v in vd.items() if isinstance(v, dict) and v.get("v")}
     if data.get("upcomingVerdict"):
-        data["upcomingVerdict"] = {d: v for d, v in data["upcomingVerdict"].items() if to_date(d) > t}
+        data["upcomingVerdict"] = {d: v for d, v in data["upcomingVerdict"].items() if to_date(d) >= t}  # 当日分も残す（今日の結論で使う）
     if data.get("upcomingEvents"):
         data["upcomingEvents"] = {d: e for d, e in sorted(data["upcomingEvents"].items(), key=lambda x: to_date(x[0])) if to_date(d) > t}
 
