@@ -66,16 +66,23 @@
   .up-chip.up-hide { display: none !important; }
   .up-more { display: block; width: 100%; margin: 4px 0 2px; padding: 6px; border: 1.5px dashed #f472b6; border-radius: 10px; background: #fff; color: #be185d; font-weight: 900; font-size: 12px; cursor: pointer; }
   .mat-name { font-size: 0.8em; color: #be185d; margin-left: 4px; }
-  .fold-btn { margin-left: auto; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
-  .upcoming .fold-btn { background: transparent; color: #fef08a; border: 1px solid #fef08a; }
-  .topics .fold-btn { background: #fff; color: #c2410c; border: 1px solid #f97316; }
-  .forecast-box .fold-btn { background: rgba(0,0,0,0.25); color: #fff; border: 1px solid rgba(255,255,255,0.6); }
+  .fold-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 900; cursor: pointer; white-space: nowrap; border: none; box-shadow: 0 2px 0 rgba(0,0,0,0.25); }
+  .fold-btn .chev { display: inline-block; font-size: 10px; transition: transform .2s; }
+  .folded .fold-btn .chev { transform: rotate(180deg); }
+  .fold-btn:active { transform: translateY(1px); box-shadow: none; }
+  .upcoming .fold-btn { background: #fef08a; color: #831843; }
+  .topics .fold-btn { background: #ea580c; color: #fff; }
+  .forecast-box .fold-btn { background: #fff; color: #be185d; }
+  .fold-hd { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .upcoming.folded > :not(.upcoming-badge):not(.fold-btn) { display: none !important; }
   .topics.folded > :not(.topics-head) { display: none !important; }
   .topics.folded .topics-head { margin-bottom: 0; }
   .topics.folded .topics-sub { display: none; }
   .forecast-box.folded > :not(.forecast-top) { display: none !important; }
   .forecast-box.folded .forecast-top { margin-bottom: 0; }
+  .forecast-top .forecast-event { order: 3; flex-basis: 100%; }
+  .topics-head .topics-sub { order: 3; flex-basis: 100%; }
+  .topics-head { align-items: center; }
   .jump { position: sticky; top: 0; z-index: 20; display: flex; gap: 6px; overflow-x: auto; white-space: nowrap; background: rgba(30,16,53,0.92); backdrop-filter: blur(4px); border-radius: 10px; padding: 6px 8px; margin-bottom: 10px; scrollbar-width: none; }
   .jump::-webkit-scrollbar { display: none; }
   .jump a { color: #fef08a; font-size: 12px; font-weight: 900; text-decoration: none; padding: 3px 10px; border: 1px solid rgba(254,240,138,0.4); border-radius: 999px; }
@@ -475,7 +482,7 @@ function renderTopics() {
   const recent = sortD([...new Set(hits.map(h => h.d))]).reverse();
   const newest = recent[0];
   const hitOrder = hits.sort((a, b) => (recent.indexOf(a.d) - recent.indexOf(b.d)) || (b.v - a.v)).slice(0, 6);
-  box.innerHTML = `<div class="topics-head"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">${month}月に、1台が1日で+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た回数（タップでその機種の差枚表へ）</span>${foldBtn("topics")}</div>
+  box.innerHTML = `<div class="topics-head fold-hd" onclick="toggleFold('topics')"><span class="topics-badge">${month}月のトピックス</span><span class="topics-sub">${month}月に、1台が1日で+${TOPIC_MIN.toLocaleString("ja-JP")}枚以上出た回数（タップでその機種の差枚表へ）</span>${foldBtn("topics")}</div>
     <div class="tp-rows">${rows.map(r => `<div class="tp-row" onclick="swGo('${r.key}')">
       <div class="tp-name">${short(r.name)} <span class="tp-meta">${r.nu}台・データ${r.days}日分</span></div>
       ${r.cnt ? `<div class="tp-line"><span class="tp-lbl">+${TOPIC_MIN/1000}千枚超え</span><span class="tp-count">${r.cnt}</span><span class="tp-best">回</span><span class="tp-avg">1日平均 ${(r.cnt / Math.max(r.days, 1)).toFixed(1)}回</span></div>
@@ -487,11 +494,12 @@ function renderTopics() {
 }
 
 const FOLD_IDS = { topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
-function foldBtn(k) { const c = uiGet("fold_" + k, false); return `<button class="fold-btn" id="foldBtn-${k}" onclick="event.stopPropagation();toggleFold('${k}')">${c ? "▼ 開く" : "▲ たたむ"}</button>`; }
+function foldLabel(c) { return c ? `開く<span class="chev">▲</span>` : `閉じる<span class="chev">▲</span>`; }
+function foldBtn(k) { const c = uiGet("fold_" + k, false); return `<button class="fold-btn" id="foldBtn-${k}" onclick="event.stopPropagation();toggleFold('${k}')">${foldLabel(c)}</button>`; }
 function applyFold(k) { const el = document.getElementById(FOLD_IDS[k]); if (el) el.classList.toggle("folded", uiGet("fold_" + k, false)); }
 function toggleFold(k) {
   const c = !uiGet("fold_" + k, false); uiSet("fold_" + k, c); applyFold(k);
-  const b = document.getElementById("foldBtn-" + k); if (b) b.textContent = c ? "▼ 開く" : "▲ たたむ";
+  const b = document.getElementById("foldBtn-" + k); if (b) b.innerHTML = foldLabel(c);
 }
 let upMore = false;
 function renderUpcoming() {
@@ -508,7 +516,7 @@ function renderUpcoming() {
   }).filter(x => x.dt > today && x.ev).sort((a, b) => a.dt - b.dt).slice(0, 7);
   if (!items.length) { box.hidden = true; return; }
   const tmr = new Date(today); tmr.setDate(tmr.getDate() + 1);
-  box.innerHTML = `<span class="upcoming-badge">今後のイベント</span>${foldBtn("upcoming")}` + items.map((x, i) => {
+  box.innerHTML = `<span class="upcoming-badge fold-hd" onclick="toggleFold('upcoming')">今後のイベント</span>${foldBtn("upcoming")}` + items.map((x, i) => {
     const isT = x.dt.getTime() === tmr.getTime();
     const v = (REMOTE_PAYLOAD?.upcomingVerdict || {})[x.md];
     const vc = v ? ({ "行く": "vd-go", "様子見": "vd-maybe", "見送り": "vd-skip" }[v.v] || "vd-maybe") : "";
@@ -538,7 +546,7 @@ function render() {
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); }
   document.getElementById("recapTicker").innerHTML = `<span class="recap-badge">前日見出し</span><span>${st.prevRecap || ""}</span>`;
   document.getElementById("forecastBox").innerHTML = `
-    <div class="forecast-top"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
+    <div class="forecast-top fold-hd" onclick="toggleFold('forecast')"><span class="forecast-pill">翌日狙い目：${nf.targetDate || "12/18"}</span><span class="forecast-event">${nf.event || ""}</span>${foldBtn("forecast")}</div>
     <div class="forecast-lead">${nf.lead || ""}</div>
     <div class="marks-grid">${(nf.marks || []).map(x => `<div class="mark-card"><div class="mark-head"><span class="badge-mark ${markCls(x.mark)}">${x.mark}</span><span>${x.unit}番台</span></div><div class="mark-reason">${x.reason}</div></div>`).join("")}</div>
     <div class="stop-line">撤退ライン：${nf.stopLine || ""}</div>`;
@@ -785,7 +793,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21d";
+  const SITE_VERSION = "2026-12-21e";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
