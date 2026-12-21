@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-21m">
+<link rel="stylesheet" href="style.css?v=2026-12-21n">
 </head>
 <body>
 <div class="newspaper">
@@ -24,12 +24,12 @@
         <button class="cat-tab" id="cat-pachi" onclick="swCat('pachi')">パチンコ</button>
       </div>
       <div class="tabs">
-        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="sw('bancho')">押忍!番長番付（1084-1099）</button>
-        <button class="tab" id="tab-juoh" data-cat="slot" onclick="sw('juoh')">スマスロ獣王（871-876）</button>
-        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="sw('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
-        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="sw('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
-        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="sw('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
-        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="sw('garo12')" hidden>e牙狼12（541-555・586-600）</button>
+        <button class="tab active" id="tab-bancho" data-cat="slot" onclick="swTab('bancho')">押忍!番長番付（1084-1099）</button>
+        <button class="tab" id="tab-juoh" data-cat="slot" onclick="swTab('juoh')">スマスロ獣王（871-876）</button>
+        <button class="tab" id="tab-yoshimune" data-cat="slot" onclick="swTab('yoshimune')">真打 吉宗（1079-1083・1100-1104）</button>
+        <button class="tab" id="tab-okigorgeous" data-cat="slot" onclick="swTab('okigorgeous')">沖ドキ!ゴージャス（844-850）</button>
+        <button class="tab" id="tab-okiduo" data-cat="slot" onclick="swTab('okiduo')">沖ドキ!DUOアンコール（851-863）</button>
+        <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swTab('garo12')" hidden>e牙狼12（541-555・586-600）</button>
       </div>
     </div>
   </div>
@@ -42,6 +42,7 @@
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
+    <div class="mach-sec" id="machSec"><span class="mach-sec-ic">▼</span><span id="machSecName"></span><span class="mach-sec-sub">の予想とデータ</span></div>
     <div class="forecast-box" id="forecastBox"></div>
     <div class="kpis" id="kpis"></div>
     <div class="sec-hd" id="secEv">
@@ -222,6 +223,11 @@ function swCat(c) {
   sw(lastByCat[c]);
 }
 let HL = { m: null, units: [] };
+function swTab(m) {
+  sw(m);
+  if (uiGet("fold_forecast", false)) toggleFold("forecast");
+  requestAnimationFrame(() => document.getElementById("machSec").scrollIntoView({ behavior: "smooth", block: "start" }));
+}
 function swGo(m, units) {
   HL = { m, units: (units || []).map(String) };
   sw(m);
@@ -503,6 +509,7 @@ function render() {
   renderToday();
   renderTomorrow();
   renderSched();
+  { const mn = document.getElementById("machSecName"); if (mn) mn.textContent = document.getElementById("tab-" + cur)?.textContent || st.name || ""; }
   renderFloor();
   { const mn = document.getElementById("matName"); if (mn) mn.textContent = "：" + (document.getElementById("tab-" + cur)?.textContent || st.name || ""); }
   if (!window.__uiApplied) { window.__uiApplied = true; applyEv(); applyMat(); applySub(); }
@@ -762,7 +769,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-21m";
+  const SITE_VERSION = "2026-12-21n";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
