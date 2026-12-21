@@ -254,3 +254,16 @@
 .stop-line.spec4 b { color: #fff; font-size: 1.05em; }
 .spec4-note { display: block; font-size: 11px; font-weight: 700; opacity: .85; margin-top: 2px; }
 .gone-tag { display: block; font-size: 9px; color: #9ca3af; font-weight: 800; }
+.unit-link { cursor: pointer; text-decoration: underline; text-decoration-color: rgba(254,240,138,0.8); text-underline-offset: 4px; }
+.unit-link:active { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.review { margin-top: 10px; background: rgba(0,0,0,0.28); border: 1.5px solid rgba(255,255,255,0.35); border-radius: 12px; padding: 10px 12px; color: #fff; }
+.rv-title { font-weight: 900; font-size: 14px; color: #fef08a; margin-bottom: 6px; }
+.rv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 0; border-bottom: 1px dashed rgba(255,255,255,0.15); }
+.rv-row .badge-mark { width: 26px; height: 26px; font-size: 13px; }
+.rv-u { font-weight: 900; font-size: 14px; }
+.rv-u b { margin-left: 2px; }
+.rv-u .pos { color: #86efac; } .rv-u .neg { color: #fca5a5; }
+.rv-ok { color: #4ade80; margin-left: 4px; font-weight: 900; } .rv-ng { color: #f87171; margin-left: 4px; font-weight: 900; }
+.rv-na { font-size: 11px; color: #cbd5e1; }
+.rv-sum { margin-top: 6px; font-size: 12px; font-weight: 800; color: #e5e7eb; }
+.rv-sum b { color: #fef08a; font-size: 14px; }
