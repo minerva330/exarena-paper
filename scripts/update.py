@@ -195,6 +195,9 @@ def main():
     up = fc_file.get("upcoming")
     if isinstance(up, dict) and up:
         data["upcomingEvents"] = {d: e for d, e in up.items() if e}
+    fm = fc_file.get("floorMap")
+    if isinstance(fm, dict) and fm.get("updated"):
+        data["floorMap"] = {"updated": str(fm["updated"])[:20], "checked": str(fm.get("checked", ""))[:20]}
     vd = fc_file.get("verdicts")
     if isinstance(vd, dict) and vd:
         data["upcomingVerdict"] = {d: v for d, v in vd.items() if isinstance(v, dict) and v.get("v")}
