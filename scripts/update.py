@@ -225,6 +225,13 @@ def main():
     fm = fc_file.get("floorMap")
     if isinstance(fm, dict) and fm.get("updated"):
         data["floorMap"] = {"updated": str(fm["updated"])[:20], "checked": str(fm.get("checked", ""))[:20]}
+    # 全台の差枚TOP20（みんレポの全台ページの上位）。日付ごとに直近7日分だけ残す
+    at = fc_file.get("allTop")
+    if isinstance(at, dict) and at.get("date") and isinstance(at.get("rows"), list) and at["rows"]:
+        store = data.setdefault("allTop", {})
+        store[str(at["date"])] = [r for r in at["rows"] if isinstance(r, list) and len(r) >= 3][:20]
+        for d in sorted(store, key=to_date)[:-7]:
+            store.pop(d, None)
     vd = fc_file.get("verdicts")
     if isinstance(vd, dict) and vd:
         data["upcomingVerdict"] = {d: v for d, v in vd.items() if isinstance(v, dict) and v.get("v")}
