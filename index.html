@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22h">
+<link rel="stylesheet" href="style.css?v=2026-12-22i">
 </head>
 <body>
 <div class="newspaper">
@@ -38,9 +38,10 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="#today">今日の結論</a><a href="#flash" id="flashJump" hidden>⚡速報</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
     <div class="today" id="today" hidden></div>
+    <div class="flash" id="flash" hidden></div>
     <div class="today tmr" id="tomorrow" hidden></div>
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
@@ -456,6 +457,42 @@ function renderTomorrow() {
   applyFold("tomorrow");
   box.hidden = false;
 }
+// ⚡ 実戦速報（flash.json）：ホールで見た設定示唆など。今日・昨日の分だけ出す
+let FLASH = [];
+function flashRecent() {
+  const now = new Date(Date.now() + 9 * 3600e3);
+  const md = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
+  const ok = [md(now), md(new Date(now.getTime() - 86400e3))];
+  return FLASH.filter(x => ok.includes(x.date));
+}
+function renderFlash() {
+  const box = document.getElementById("flash"), jl = document.getElementById("flashJump");
+  if (!box) return;
+  const items = flashRecent();
+  box.hidden = !items.length; if (jl) jl.hidden = !items.length;
+  if (!items.length) return;
+  const esc = t => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  box.innerHTML = `<div class="fl-hd"><span class="fl-badge">⚡ 実戦速報</span><span class="fl-sub">ホールで見た設定示唆（示唆は確定ではありません）</span></div>` +
+    items.map(x => {
+      const t = document.querySelector(`#tab-${x.m} b`);
+      const name = t ? t.textContent : x.m;
+      return `<div class="fl-item" onclick="swGo('${x.m}', ['${x.unit}'])">
+        <div class="fl-top"><span class="fl-when">${esc(x.date)} ${esc(x.time)}</span><span class="fl-kind">${esc(x.kind)}</span><b class="fl-unit">${esc(name)} ${esc(x.unit)}番台</b><span class="fl-go">マトリクスへ ›</span></div>
+        <div class="fl-tags">${(x.tags || []).map(g => `<span class="fl-tag">${esc(g)}</span>`).join("")}</div>
+        ${x.note ? `<div class="fl-note">${esc(x.note)}</div>` : ""}</div>`;
+    }).join("");
+}
+function flashUnits(m) {
+  return flashRecent().filter(x => x.m === m).map(x => String(x.unit));
+}
+async function loadFlash() {
+  try {
+    const r = await fetch("./flash.json?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) return;
+    FLASH = (await r.json()).items || [];
+    render();
+  } catch (e) {}
+}
 function renderToday() {
   const box = document.getElementById("today");
   if (!box) return;
@@ -633,6 +670,7 @@ function render() {
   renderUpcoming();
   renderTopics();
   renderToday();
+  renderFlash();
   renderTomorrow();
   renderSched();
   showCat(MACHINE_CAT[cur]);
@@ -787,7 +825,7 @@ function render() {
       const bigWin = MACHINE_CAT[cur] === "slot" && typeof v === "number" && v >= 10000;
       return `<td${bigWin ? ' class="big-win" title="10,000枚以上プラス"' : ` style="${heat(v)}"`}><span class="cell-diff ${bigWin ? "" : cls(v)}"><span class="${bigWin ? "rainbow" : ""}">${fmt(v)}</span>${mkHtml}</span><span class="cell-sub">${b} / ${sy}</span></td>`;
     }).join("");
-    return `<tr data-u="${u}"${HL.m === cur && HL.units.includes(String(u)) ? ' class="hl"' : ""}><td>${u}${st.activeUnits && !st.activeUnits.includes(String(u)) ? '<span class="gone-tag">撤去?</span>' : ""}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
+    return `<tr data-u="${u}"${HL.m === cur && HL.units.includes(String(u)) ? ' class="hl"' : ""}><td>${u}${flashUnits(cur).includes(String(u)) ? '<span class="fl-mini" title="実戦速報あり">⚡</span>' : ""}${st.activeUnits && !st.activeUnits.includes(String(u)) ? '<span class="gone-tag">撤去?</span>' : ""}</td>${tds}<td class="${cls(uSums[u])}">${fmt(uSums[u])}</td></tr>`;
   }).join("") + `<tr class="tot"><td>合計</td>${ds.map(d => { const s = us.reduce((a,u) => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; return a + (typeof v === "number" ? v : 0); }, 0); return `<td>${fmt(s)}</td>`; }).join("")}<td>${fmt(grand)}</td></tr>`;
   const tw = document.querySelector("#matWrap .table-wrap");
   const twKey = cur + ":" + ds.length + ":" + (REMOTE_PAYLOAD ? 1 : 0);
@@ -810,6 +848,7 @@ function normalizeNames(root) {
 function expJSON() { const st = loadM(cur); const b = new Blob([JSON.stringify(st, null, 2)], {type: "application/json"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.json`; a.click(); }
 function expCSV() { const st = loadM(cur); const rows = ["date,event,unit,diff,bonus,synth,mark"]; sortD(st.dates || []).forEach(d => { (st.units || []).forEach(u => { const cell = st.data?.[u]?.[d]; const v = typeof cell === "object" ? cell?.diff : cell; const mk = st.dateBadges?.[d]?.marks?.[u] || ""; if (typeof v === "number") rows.push(`${d},"${(st.events?.[d] || "").replace(/"/g,'""')}",${u},${v},"${cell?.bonus||"未掲載"}","${cell?.synth||"未掲載"}","${mk}"`); }); }); const b = new Blob([rows.join("\n")], {type: "text/csv;charset=utf-8"}); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${cur}_paper_v26.csv`; a.click(); }
 render();
+loadFlash();
 </script>
 
 <script>
@@ -913,7 +952,7 @@ render();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22h";
+  const SITE_VERSION = "2026-12-22i";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
