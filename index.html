@@ -38,10 +38,10 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="#today">今日の結論</a><a href="#flash" id="flashJump" hidden>⚡速報</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="#flash" id="flashJump" hidden>⚡速報</a><a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
-    <div class="today" id="today" hidden></div>
     <div class="flash" id="flash" hidden></div>
+    <div class="today" id="today" hidden></div>
     <div class="today tmr" id="tomorrow" hidden></div>
     <div class="topics" id="topics" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
@@ -952,7 +952,7 @@ loadFlash();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22i";
+  const SITE_VERSION = "2026-12-22j";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
