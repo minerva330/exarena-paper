@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="勝馬エクアリ">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>勝馬！エクス・アリーナ新聞 v26（コンパクト予想カード版）</title>
-<link rel="stylesheet" href="style.css?v=2026-12-22k">
+<link rel="stylesheet" href="style.css?v=2026-12-22l">
 </head>
 <body>
 <div class="newspaper">
@@ -38,12 +38,13 @@
   </div>
   <div class="body">
     <nav class="jump" id="jumpNav">
-      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="https://x-arena.p-moba.net/" target="_blank" rel="noopener" class="jump-ext jump-live">📱 公式台データ（リアルタイム）↗</a><a href="#flash" id="flashJump" hidden>⚡速報</a><a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
+      <a href="https://p-town.dmm.com/shops/tokyo/154/floormap" target="_blank" rel="noopener" class="jump-ext" id="floorLink">🗺 フロアマップ↗</a><a href="https://x-arena.p-moba.net/" target="_blank" rel="noopener" class="jump-ext jump-live">📱 公式台データ（リアルタイム）↗</a><a href="#flash" id="flashJump" hidden>⚡速報</a><a href="#today">今日の結論</a><a href="#tomorrow">明日の結論</a><a href="#topics">トピックス</a><a href="#ranking">差枚ランキング</a><a href="#upcoming">今後のイベント</a><a href="#forecastBox">今日の予想</a><a href="#secEv">イベント別</a><a href="#secPred">過去の予想</a><a href="#secMat">差枚マトリクス</a>
     </nav>
     <div class="flash" id="flash" hidden></div>
     <div class="today" id="today" hidden></div>
     <div class="today tmr" id="tomorrow" hidden></div>
     <div class="topics" id="topics" hidden></div>
+    <div class="ranking" id="ranking" hidden></div>
     <div class="upcoming" id="upcoming" hidden></div>
     <div class="recap-ticker" id="recapTicker"></div>
     <div class="mach-float" id="machFloat" onclick="document.getElementById('tabArea').scrollIntoView({behavior:'smooth',block:'start'})"></div>
@@ -101,6 +102,7 @@
     </div>
   </div>
 </div>
+<script src="ranking.js?v=2026-12-22l"></script>
 <script>
 const SEED = {"store": "エクス・アリーナ東京", "updatedAt": "2026-12-18T16:45:00+09:00", "machines": {"bancho": {"id": "bancho", "name": "押忍!番長番付", "storageKey": "bancho_banzuke_state_v26", "units": ["1084", "1085", "1086", "1087", "1088", "1089", "1090", "1091", "1092", "1093", "1094", "1095", "1096", "1097", "1098", "1099"], "dates": ["12/7", "12/8", "12/9", "12/10", "12/11", "12/12", "12/13", "12/14", "12/15", "12/16", "12/17"], "events": {"12/7": "スロパチ青×新台", "12/8": "一刀両断", "12/9": "まってい感謝", "12/10": "Over the X", "12/11": "11日ゾロ目", "12/12": "スロパチステーション 来店取材", "12/13": "心を燃やせ（鬼滅の刃景品入荷）", "12/14": "PS応援女子！来店（ゼロカク）", "12/15": "熱烈歓迎×5のつく日", "12/16": "光告", "12/17": "シンなな色調査隊×スロパチ青"}, "dateBadges": {}, "data": {}, "banner": "", "prevRecap": "", "nextForecast": {}, "predictions": []}, "juoh": {"id": "juoh", "name": "スマスロ獣王", "storageKey": "juoh_state_v26", "units": ["871", "872", "873", "874", "875", "876"], "dates": [], "events": {}, "dateBadges": {}, "data": {}, "banner": "", "prevRecap": "", "nextForecast": {}, "predictions": []}}};
 let cur = "bancho";
@@ -370,7 +372,7 @@ function renderTopics() {
   box.hidden = false;
 }
 
-const FOLD_IDS = { today: "today", tomorrow: "tomorrow", topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
+const FOLD_IDS = { ranking: "ranking", today: "today", tomorrow: "tomorrow", topics: "topics", upcoming: "upcoming", forecast: "forecastBox" };
 function foldLabel(c) { return c ? `開く<span class="chev">▲</span>` : `閉じる<span class="chev">▲</span>`; }
 function foldBtn(k) { const c = uiGet("fold_" + k, false); return `<button class="fold-btn" id="foldBtn-${k}" onclick="event.stopPropagation();toggleFold('${k}')">${foldLabel(c)}</button>`; }
 function applyFold(k) { const el = document.getElementById(FOLD_IDS[k]); if (el) el.classList.toggle("folded", uiGet("fold_" + k, false)); }
@@ -669,6 +671,7 @@ function render() {
   document.getElementById("metaLine").textContent = `${st.name} ／ ${st.banner || ""} ／ 更新: ${activeUpdatedAt}`;
   renderUpcoming();
   renderTopics();
+  renderRanking();
   renderToday();
   renderFlash();
   renderTomorrow();
@@ -952,7 +955,7 @@ loadFlash();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22k";
+  const SITE_VERSION = "2026-12-22l";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
