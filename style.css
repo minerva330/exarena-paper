@@ -301,3 +301,28 @@
 
 .jump a.jump-live { background: #22c55e; color: #052e16; border-color: #22c55e; font-weight: 900; }
 .fl-live { margin-left: auto; font-size: 11.5px; font-weight: 900; color: #052e16; background: #4ade80; padding: 3px 10px; border-radius: 999px; text-decoration: none; }
+
+.ranking { background: linear-gradient(135deg, #fefce8 0%, #fff7ed 100%); border: 2px solid #eab308; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; scroll-margin-top: 110px; }
+.ranking-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+.ranking-badge { background: #ca8a04; color: #fff; font-weight: 900; font-size: 13px; padding: 3px 12px; border-radius: 999px; }
+.ranking-sub { order: 3; flex-basis: 100%; font-size: 11px; color: #713f12; }
+.ranking .fold-btn { background: #ca8a04; color: #fff; margin-left: auto; }
+.ranking.folded > :not(.ranking-head) { display: none !important; }
+.ranking.folded .ranking-sub { display: none; }
+.ranking.folded .ranking-head { margin-bottom: 0; }
+.rk-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.rk-tab { flex: 1; padding: 6px 4px; border-radius: 999px; border: 2px solid #ca8a04; background: #fff; color: #713f12; font-weight: 900; font-size: 12.5px; cursor: pointer; }
+.rk-tab.on { background: #ca8a04; color: #fff; }
+.rk-list { display: grid; gap: 4px; }
+.rk-row { display: grid; grid-template-columns: 26px auto 1fr auto; grid-template-areas: "no m u v" "no sub sub sub"; align-items: baseline; column-gap: 8px; background: #fff; border: 1px solid #fde68a; border-radius: 10px; padding: 5px 10px; cursor: pointer; }
+.rk-no { grid-area: no; align-self: center; width: 24px; height: 24px; border-radius: 50%; background: #e5e7eb; color: #374151; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+.rk-top1 .rk-no { background: #facc15; color: #713f12; } .rk-top2 .rk-no { background: #d1d5db; } .rk-top3 .rk-no { background: #fdba74; color: #7c2d12; }
+.rk-top1 { border: 2px solid #facc15; }
+.rk-m { grid-area: m; font-size: 11.5px; font-weight: 900; color: #9d174d; background: #fce7f3; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.rk-u { grid-area: u; font-size: 15px; color: #1f2937; }
+.rk-v { grid-area: v; font-size: 16px; font-weight: 900; text-align: right; }
+.rk-sub { grid-area: sub; font-size: 10.5px; color: #6b7280; }
+.rk-wlabel { margin: 10px 0 4px; font-size: 11.5px; font-weight: 900; color: #991b1b; }
+.rk-worst { background: #fef2f2; border-color: #fecaca; }
+.rk-worst .rk-no { background: #fecaca; color: #991b1b; font-size: 10px; }
+.rk-note { margin-top: 8px; font-size: 10.5px; color: #713f12; }
