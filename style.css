@@ -333,3 +333,13 @@
 .rk-list { min-width: 0; }
 .rk-row { grid-template-columns: 26px minmax(0, max-content) minmax(36px, 1fr) auto; min-width: 0; }
 .rk-m { overflow: hidden; text-overflow: ellipsis; min-width: 0; max-width: 100%; }
+
+.hall-box { background: #1f2937; color: #fff; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+.hl-title { font-size: 12px; font-weight: 900; color: #fde047; margin-bottom: 4px; }
+.hl-day { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 3px 0; border-top: 1px dashed rgba(255,255,255,.15); }
+.hl-day:first-of-type { border-top: 0; }
+.hl-d { font-size: 12px; opacity: .85; min-width: 38px; }
+.hl-tot { font-size: 20px; font-weight: 900; }
+.hl-tot.pos { color: #4ade80; } .hl-tot.neg { color: #f87171; }
+.hl-avg, .hl-win, .hl-g { font-size: 12px; opacity: .9; }
+.hl-note { font-size: 10.5px; opacity: .75; margin-top: 4px; }
