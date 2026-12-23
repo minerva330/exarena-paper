@@ -1,1 +1,8 @@
-{"targetDate":"12/24","newData":{"tensei2":{"11/1":{"avg":932,"units":{"906":[696,71,17,97],"907":[2580,86,17,89],"908":[-1368,46,11,94],"909":[1820,77,15,88]}}}}}
+{"targetDate":"12/24","hall":{
+"12/17":{"total":69417,"avg":136,"win":198,"units":511,"games":3973},
+"12/18":{"total":null,"avg":null,"win":186,"units":511,"games":3621},
+"12/19":{"total":null,"avg":null,"win":188,"units":511,"games":4602},
+"12/20":{"total":289843,"avg":567,"win":262,"units":511,"games":7224},
+"12/21":{"total":null,"avg":null,"win":177,"units":511,"games":3587},
+"12/22":{"total":6708,"avg":13,"win":176,"units":511,"games":3488},
+"12/23":{"total":368911,"avg":722,"win":278,"units":511,"games":7485}}}
