@@ -225,6 +225,15 @@ def main():
     fm = fc_file.get("floorMap")
     if isinstance(fm, dict) and fm.get("updated"):
         data["floorMap"] = {"updated": str(fm["updated"])[:20], "checked": str(fm.get("checked", ""))[:20]}
+    # 店全体（スロット全台）の集計。日付ごとに直近30日分だけ残す
+    hl = fc_file.get("hall")
+    if isinstance(hl, dict):
+        store = data.setdefault("hall", {})
+        for d, v in hl.items():
+            if isinstance(v, dict) and v.get("units"):
+                store[str(d)] = {k: v.get(k) for k in ("total", "avg", "win", "units", "games")}
+        for d in sorted(store, key=to_date)[:-30]:
+            store.pop(d, None)
     # 全台の差枚TOP20（みんレポの全台ページの上位）。日付ごとに直近7日分だけ残す
     at = fc_file.get("allTop")
     if isinstance(at, dict) and at.get("date") and isinstance(at.get("rows"), list) and at["rows"]:
