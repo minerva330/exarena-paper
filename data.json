@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-24T06:47:05+09:00",
+  "updatedAt": "2026-12-24T07:47:53+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -20165,6 +20165,7 @@
         "909"
       ],
       "dates": [
+        "11/1",
         "11/2",
         "11/3",
         "11/4",
@@ -20541,6 +20542,11 @@
             "diff": -336,
             "bonus": "B2/R1",
             "synth": "1/135"
+          },
+          "11/1": {
+            "diff": 696,
+            "bonus": "B71/R17",
+            "synth": "1/97"
           }
         },
         "907": {
@@ -20803,6 +20809,11 @@
             "diff": -823,
             "bonus": "B38/R9",
             "synth": "1/111"
+          },
+          "11/1": {
+            "diff": 2580,
+            "bonus": "B86/R17",
+            "synth": "1/89"
           }
         },
         "908": {
@@ -21065,6 +21076,11 @@
             "diff": -1519,
             "bonus": "B19/R6",
             "synth": "1/117"
+          },
+          "11/1": {
+            "diff": -1368,
+            "bonus": "B46/R11",
+            "synth": "1/94"
           }
         },
         "909": {
@@ -21327,6 +21343,11 @@
             "diff": -1977,
             "bonus": "B16/R6",
             "synth": "1/149"
+          },
+          "11/1": {
+            "diff": 1820,
+            "bonus": "B77/R15",
+            "synth": "1/88"
           }
         }
       },
@@ -21988,11 +22009,7 @@
     }
   },
   "updateLog": [
-    "hokuto 11/1: added 8 units",
-    "tensei2 11/2: added 4 units",
-    "tensei2 11/3: added 4 units",
-    "tensei2 11/4: added 4 units",
-    "tensei2 11/5: added 4 units"
+    "tensei2 11/1: added 4 units"
   ],
   "upcomingEvents": {
     "12/25": "旧イベ(5のつく日)",
