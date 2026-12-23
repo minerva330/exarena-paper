@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-24T07:47:53+09:00",
+  "updatedAt": "2026-12-24T07:59:13+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -22429,5 +22429,56 @@
         9695
       ]
     ]
+  },
+  "hall": {
+    "12/17": {
+      "total": 69417,
+      "avg": 136,
+      "win": 198,
+      "units": 511,
+      "games": 3973
+    },
+    "12/18": {
+      "total": null,
+      "avg": null,
+      "win": 186,
+      "units": 511,
+      "games": 3621
+    },
+    "12/19": {
+      "total": null,
+      "avg": null,
+      "win": 188,
+      "units": 511,
+      "games": 4602
+    },
+    "12/20": {
+      "total": 289843,
+      "avg": 567,
+      "win": 262,
+      "units": 511,
+      "games": 7224
+    },
+    "12/21": {
+      "total": null,
+      "avg": null,
+      "win": 177,
+      "units": 511,
+      "games": 3587
+    },
+    "12/22": {
+      "total": 6708,
+      "avg": 13,
+      "win": 176,
+      "units": 511,
+      "games": 3488
+    },
+    "12/23": {
+      "total": 368911,
+      "avg": 722,
+      "win": 278,
+      "units": 511,
+      "games": 7485
+    }
   }
 }
