@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-24T05:53:21+09:00",
+  "updatedAt": "2026-12-24T06:47:05+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -17675,6 +17675,7 @@
         "765"
       ],
       "dates": [
+        "11/1",
         "11/2",
         "11/3",
         "11/4",
@@ -18056,6 +18057,11 @@
             "diff": 446,
             "bonus": "B75/R16",
             "synth": "1/91"
+          },
+          "11/1": {
+            "diff": -1800,
+            "bonus": "B34/R14",
+            "synth": "1/127"
           }
         },
         "759": {
@@ -18318,6 +18324,11 @@
             "diff": 4348,
             "bonus": "B79/R8",
             "synth": "1/71"
+          },
+          "11/1": {
+            "diff": -99,
+            "bonus": "B57/R12",
+            "synth": "1/97"
           }
         },
         "760": {
@@ -18580,6 +18591,11 @@
             "diff": 255,
             "bonus": "B49/R20",
             "synth": "1/91"
+          },
+          "11/1": {
+            "diff": -1014,
+            "bonus": "B24/R5",
+            "synth": "1/129"
           }
         },
         "761": {
@@ -18842,6 +18858,11 @@
             "diff": 765,
             "bonus": "B74/R25",
             "synth": "1/91"
+          },
+          "11/1": {
+            "diff": 1409,
+            "bonus": "B75/R23",
+            "synth": "1/89"
           }
         },
         "762": {
@@ -19104,6 +19125,11 @@
             "diff": -1449,
             "bonus": "B48/R9",
             "synth": "1/123"
+          },
+          "11/1": {
+            "diff": 458,
+            "bonus": "B73/R23",
+            "synth": "1/89"
           }
         },
         "763": {
@@ -19366,6 +19392,11 @@
             "diff": 1183,
             "bonus": "B77/R13",
             "synth": "1/81"
+          },
+          "11/1": {
+            "diff": 739,
+            "bonus": "B78/R21",
+            "synth": "1/91"
           }
         },
         "764": {
@@ -19628,6 +19659,11 @@
             "diff": -2287,
             "bonus": "B54/R19",
             "synth": "1/110"
+          },
+          "11/1": {
+            "diff": -1472,
+            "bonus": "B40/R13",
+            "synth": "1/113"
           }
         },
         "765": {
@@ -19890,6 +19926,11 @@
             "diff": 296,
             "bonus": "B68/R18",
             "synth": "1/92"
+          },
+          "11/1": {
+            "diff": 2296,
+            "bonus": "B72/R15",
+            "synth": "1/80"
           }
         }
       },
@@ -20124,6 +20165,10 @@
         "909"
       ],
       "dates": [
+        "11/2",
+        "11/3",
+        "11/4",
+        "11/5",
         "11/6",
         "11/7",
         "11/8",
@@ -20476,6 +20521,26 @@
             "diff": 5848,
             "bonus": "B81/R17",
             "synth": "1/76"
+          },
+          "11/2": {
+            "diff": -1939,
+            "bonus": "B13/R5",
+            "synth": "1/146"
+          },
+          "11/3": {
+            "diff": 1406,
+            "bonus": "B58/R9",
+            "synth": "1/84"
+          },
+          "11/4": {
+            "diff": -974,
+            "bonus": "B6/R3",
+            "synth": "1/146"
+          },
+          "11/5": {
+            "diff": -336,
+            "bonus": "B2/R1",
+            "synth": "1/135"
           }
         },
         "907": {
@@ -20718,6 +20783,26 @@
             "diff": -1241,
             "bonus": "B59/R19",
             "synth": "1/107"
+          },
+          "11/2": {
+            "diff": 997,
+            "bonus": "B44/R11",
+            "synth": "1/89"
+          },
+          "11/3": {
+            "diff": -1252,
+            "bonus": "B36/R12",
+            "synth": "1/111"
+          },
+          "11/4": {
+            "diff": 1751,
+            "bonus": "B55/R13",
+            "synth": "1/74"
+          },
+          "11/5": {
+            "diff": -823,
+            "bonus": "B38/R9",
+            "synth": "1/111"
           }
         },
         "908": {
@@ -20960,6 +21045,26 @@
             "diff": -4174,
             "bonus": "B39/R13",
             "synth": "1/136"
+          },
+          "11/2": {
+            "diff": 3212,
+            "bonus": "B64/R18",
+            "synth": "1/79"
+          },
+          "11/3": {
+            "diff": 1852,
+            "bonus": "B76/R20",
+            "synth": "1/92"
+          },
+          "11/4": {
+            "diff": -565,
+            "bonus": "B20/R6",
+            "synth": "1/112"
+          },
+          "11/5": {
+            "diff": -1519,
+            "bonus": "B19/R6",
+            "synth": "1/117"
           }
         },
         "909": {
@@ -21202,6 +21307,26 @@
             "diff": -2817,
             "bonus": "B52/R17",
             "synth": "1/114"
+          },
+          "11/2": {
+            "diff": 748,
+            "bonus": "B68/R19",
+            "synth": "1/90"
+          },
+          "11/3": {
+            "diff": 1507,
+            "bonus": "B77/R14",
+            "synth": "1/89"
+          },
+          "11/4": {
+            "diff": -2191,
+            "bonus": "B25/R8",
+            "synth": "1/124"
+          },
+          "11/5": {
+            "diff": -1977,
+            "bonus": "B16/R6",
+            "synth": "1/149"
           }
         }
       },
@@ -21863,28 +21988,11 @@
     }
   },
   "updateLog": [
-    "bancho 12/23: added 16 units",
-    "juoh 12/23: added 6 units",
-    "yoshimune 12/23: added 10 units",
-    "garo12 12/23: added 30 units",
-    "okigorgeous 11/2: added 7 units",
-    "okigorgeous 11/3: added 7 units",
-    "okigorgeous 12/23: added 7 units",
-    "okiduo 11/2: added 13 units",
-    "okiduo 11/3: added 13 units",
-    "okiduo 12/23: units changed (-858,859,860,861,862,863 / +なし)",
-    "okiduo 12/23: added 7 units",
-    "hokuto 11/2: added 8 units",
-    "hokuto 11/3: added 8 units",
-    "hokuto 11/4: added 8 units",
-    "hokuto 11/5: added 8 units",
-    "hokuto 12/23: added 8 units",
-    "tensei2 11/6: added 4 units",
-    "tensei2 11/7: added 4 units",
-    "tensei2 11/8: added 4 units",
-    "tensei2 11/9: added 4 units",
-    "tensei2 12/23: added 4 units",
-    "basilisk4 12/23: added 13 units"
+    "hokuto 11/1: added 8 units",
+    "tensei2 11/2: added 4 units",
+    "tensei2 11/3: added 4 units",
+    "tensei2 11/4: added 4 units",
+    "tensei2 11/5: added 4 units"
   ],
   "upcomingEvents": {
     "12/25": "旧イベ(5のつく日)",
