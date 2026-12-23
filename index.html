@@ -474,12 +474,13 @@ function renderFlash() {
   box.hidden = !items.length; if (jl) jl.hidden = !items.length;
   if (!items.length) return;
   const esc = t => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
-  box.innerHTML = `<div class="fl-hd"><span class="fl-badge">⚡ 実戦速報</span><span class="fl-sub">ホールで見た設定示唆（示唆は確定ではありません）</span><a class="fl-live" href="https://x-arena.p-moba.net/" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 今の枚数は公式台データで ↗</a></div>` +
+  box.innerHTML = `<div class="fl-hd"><span class="fl-badge">⚡ 実戦速報</span><span class="fl-sub">ホールで見た設定示唆・抽選人数など（示唆は確定ではありません）</span><a class="fl-live" href="https://x-arena.p-moba.net/" target="_blank" rel="noopener" onclick="event.stopPropagation()">📱 今の枚数は公式台データで ↗</a></div>` +
     items.map(x => {
       const t = document.querySelector(`#tab-${x.m} b`);
       const name = t ? t.textContent : x.m;
-      return `<div class="fl-item" onclick="swGo('${x.m}', ['${x.unit}'])">
-        <div class="fl-top"><span class="fl-when">${esc(x.date)} ${esc(x.time)}</span><span class="fl-kind">${esc(x.kind)}</span><b class="fl-unit">${esc(name)} ${esc(x.unit)}番台</b><span class="fl-go">マトリクスへ ›</span></div>
+      const hasU = x.m && x.unit;
+      return `<div class="fl-item${hasU ? "" : " fl-gen"}"${hasU ? ` onclick="swGo('${x.m}', ['${x.unit}'])"` : ""}>
+        <div class="fl-top"><span class="fl-when">${esc(x.date)} ${esc(x.time)}</span><span class="fl-kind">${esc(x.kind)}</span><b class="fl-unit">${hasU ? `${esc(name)} ${esc(x.unit)}番台` : esc(x.title || "")}</b>${hasU ? `<span class="fl-go">マトリクスへ ›</span>` : ""}</div>
         <div class="fl-tags">${(x.tags || []).map(g => `<span class="fl-tag">${esc(g)}</span>`).join("")}</div>
         ${x.note ? `<div class="fl-note">${esc(x.note)}</div>` : ""}</div>`;
     }).join("");
@@ -955,7 +956,7 @@ loadFlash();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-22m";
+  const SITE_VERSION = "2026-12-23a";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
