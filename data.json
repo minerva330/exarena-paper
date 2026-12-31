@@ -1,6 +1,6 @@
 {
   "store": "エクス・アリーナ東京",
-  "updatedAt": "2026-12-31T08:35:04+09:00",
+  "updatedAt": "2026-12-31T21:42:11+09:00",
   "machines": {
     "bancho": {
       "id": "bancho",
@@ -28627,8 +28627,8 @@
     }
   },
   "floorMap": {
-    "updated": "12/29",
-    "checked": "12/30"
+    "updated": "12/31",
+    "checked": "12/31"
   },
   "allTop": {
     "12/24": [
