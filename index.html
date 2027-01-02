@@ -32,6 +32,8 @@
         <button class="tab" id="tab-hokuto" data-cat="slot" onclick="swTab('hokuto')" data-full="スマスロ北斗の拳（758-765）"><b>北斗の拳</b><small>758-765</small></button>
         <button class="tab" id="tab-tensei2" data-cat="slot" onclick="swTab('tensei2')" data-full="北斗 転生の章2（906-909）"><b>北斗 転生2</b><small>906-909</small></button>
         <button class="tab" id="tab-basilisk4" data-cat="slot" onclick="swTab('basilisk4')" data-full="バジリスクIV（新台）"><b>バジリスクIV</b><small>新台</small></button>
+        <button class="tab" id="tab-kinghana" data-cat="slot" onclick="swTab('kinghana')" data-full="キングハナハナ-30（840-843）"><b>キングハナハナ</b><small>840-843</small></button>
+        <button class="tab" id="tab-newkinghana" data-cat="slot" onclick="swTab('newkinghana')" data-full="ニューキングハナハナV-30（832-839）"><b>ニューキングハナハナ</b><small>832-839</small></button>
         <button class="tab" id="tab-garo12" data-cat="pachi" onclick="swTab('garo12')" data-full="e牙狼12（541-555・586-600）" hidden><b>e牙狼12</b><small>541-555・586-600</small></button>
       </div>
     </div>
@@ -127,12 +129,14 @@ function setEvSort(k, el) {
   document.querySelectorAll(".ev-sort-btn").forEach(b => b.classList.toggle("active", b === el));
   render();
 }
+// 日付「M/D」を古い順に並べる。年をまたぐので、今の月より2か月以上先の月は前の年として扱う（12/31 → 1/1 の順）
+function dKey(s) {
+  const [m, d] = String(s).split("/").map(Number);
+  const nowM = new Date(Date.now() + 9 * 3600e3).getUTCMonth() + 1;
+  return (m > nowM + 1 ? -1 : 0) * 10000 + m * 100 + d;
+}
 function sortD(ds) {
-  return [...ds].sort((a,b) => {
-    const [ma,da] = a.split("/").map(Number);
-    const [mb,db] = b.split("/").map(Number);
-    return (ma - mb) || (da - db);
-  });
+  return [...ds].sort((a, b) => dKey(a) - dKey(b));
 }
 function fmt(v) { if (typeof v !== "number") return "—"; return (v > 0 ? "+" : "") + v.toLocaleString("ja-JP"); }
 function cls(v) { return typeof v !== "number" ? "" : (v >= 0 ? "pos" : "neg"); }
@@ -219,7 +223,7 @@ function syncLatest() {
   document.getElementById("status").textContent = "最新データに同期しました。";
 }
 
-const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", hokuto: "slot", tensei2: "slot", basilisk4: "slot", garo12: "pachi" };
+const MACHINE_CAT = { bancho: "slot", juoh: "slot", yoshimune: "slot", okigorgeous: "slot", okiduo: "slot", hokuto: "slot", tensei2: "slot", basilisk4: "slot", kinghana: "slot", newkinghana: "slot", garo12: "pachi" };
 const lastByCat = { slot: "bancho", pachi: "garo12" };
 // ["851","852","853","858"] → "851-853・858"
 function unitRangeText(units) {
@@ -391,8 +395,8 @@ function heat(v) {
   const a = Math.min(Math.abs(v) / 6000, 1) * 0.32 + 0.04;
   return v > 0 ? `background: rgba(22,163,74,${a.toFixed(2)});` : `background: rgba(220,38,38,${a.toFixed(2)});`;
 }
-function shortName(n) { return String(n || "").replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "真打").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", ""); }
-const IFGO_MAP = [["真打吉宗", "yoshimune"], ["バジリスク", "basilisk4"], ["バジ", "basilisk4"], ["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
+function shortName(n) { return String(n || "").replace(/^L/, "").replace(/[~～]甲賀忍法帖[~～]/, "").replace("スマスロ ", "").replace("スマスロ", "").replace("押忍!", "").replace("真打 ", "真打").replace(" 30Φ", "").replace("黄金騎士極限(スマパチ)", "").replace(/V[‐-]30$/, "V").replace(/-30$/, ""); }
+const IFGO_MAP = [["ニューキンハナ", "newkinghana"], ["ニューキングハナハナ", "newkinghana"], ["キンハナ", "kinghana"], ["キングハナハナ", "kinghana"], ["真打吉宗", "yoshimune"], ["バジリスク", "basilisk4"], ["バジ", "basilisk4"], ["北斗転生", "tensei2"], ["転生", "tensei2"], ["北斗", "hokuto"], ["沖ドキDUO", "okiduo"], ["沖DUO", "okiduo"], ["沖ドキゴージャス", "okigorgeous"], ["沖ドキ!ゴージャス", "okigorgeous"], ["沖ゴージャス", "okigorgeous"], ["番長", "bancho"], ["獣王", "juoh"], ["吉宗", "yoshimune"], ["牙狼", "garo12"]];
 // 「吉宗1102・1080（理由）」→ 台番をタップできる形に
 function ifGoHtml(text) {
   const esc = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -956,7 +960,7 @@ loadFlash();
   window.exarenaSyncRemote = syncRemote;
 
   // ホーム画面アプリ対策：画面に戻ってきたら自動で再同期＋ページ本体の更新チェック
-  const SITE_VERSION = "2026-12-24a";
+  const SITE_VERSION = "2027-01-02a";
   let lastSync = Date.now();
   async function checkSiteVersion(){
     try {
